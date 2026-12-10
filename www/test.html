@@ -1,0 +1,13 @@
+<script src="https://js.paystack.co/v2/inline.js"></script>
+<button onclick="pay()">TEST PAY 100</button>
+<script>
+function pay(){
+  new PaystackPop().newTransaction({
+    key: 'pk_live_1fd147b18809eed3582df8f7e59b259e2e6fd6d2',
+    email: 'test@test.com',
+    amount: 10000,
+    onSuccess: function(){ alert('SUCCESS - key works!') },
+    onCancel: function(){ alert('cancelled') }
+  });
+}
+</script>

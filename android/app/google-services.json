@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "903525387364",
+    "project_id": "trigo-6b19e",
+    "storage_bucket": "trigo-6b19e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:903525387364:android:ff46ed04bb3473dac5a371",
+        "android_client_info": {
+          "package_name": "com.trigo.transport"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "903525387364-q476g7685vs5098766vqc1is9h3dj3g0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.trigo.transport",
+            "certificate_hash": "bbe5a7ceee027fb1cf562e25eacb3af250b492db"
+          }
+        },
+        {
+          "client_id": "903525387364-mtf25kbsq4ftbpsu1rcl8ilf7vvf7g9h.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA3JE4o8yTFxpUBqjZZy_nPC5sg8_6RuTg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "903525387364-mtf25kbsq4ftbpsu1rcl8ilf7vvf7g9h.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
