@@ -963,11 +963,15 @@ if (userRole !== targetRole) {
   return;
 }
   busy=false;E.textContent='';await loadUser(u,true)}catch(err){busy=false;try{if(!auth.currentUser||!auth.currentUser.emailVerified)await auth.signOut()}catch(x){}E.textContent=fbMsg(err)}}
-  async function loginWithGoogle() {
+ async function loginWithGoogle() {
   const provider = new firebase.auth.GoogleAuthProvider();
   try {
     busy = true;
-    await auth.signInWithRedirect(provider);
+    const result = await auth.signInWithPopup(provider);
+    busy = false;
+    if (result.user) {
+      await loadUser(result.user, true);
+    }
   } catch (err) {
     busy = false;
     const errEl = $('#ein');
