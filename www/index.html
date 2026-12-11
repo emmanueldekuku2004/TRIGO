@@ -770,6 +770,8 @@ function rT(t){rtg=rtg.includes(t)?rtg.filter(x=>x!==t):[...rtg,t];rDraw()}
 /* =================== PRICING, PAYMENTS & WHATSAPP SETTINGS (edit these) =================== */
 const PAYSTACK_KEY='pk_live_1fd147b18809eed3582df8f7e59b259e2e6fd6d2'; // pk_live... (or pk_test... while testing)
 const PRICING={
+  TIER_KM: 3.3,
+roundTo: 0.5,
   commission:0.10,          // TRIGO's share of every fare
   enforceWallet:true,        // drivers need wallet balance >= commission to accept CASH rides
   minTopup:5, minPayout:10,  // GH₵
@@ -777,8 +779,8 @@ const PRICING={
   roadFactor:1.15,          // straight-line -> road distance, used only if Google Directions is unavailable
   speed:{Tricycle:22,Motor:28}, // km/h, used for ETAs and the fallback trip time
   fare:{
-    Tricycle:{base:7, perKm:2.5, perMin:0.30, min:15},
-    Motor:{base:10, perKm:3.0, perMin:0.40, min:22},
+  Tricycle: { base: 14.70, perKm: 1.0, perKmLong: 6.0, perMin: 0.10, min: 5 },
+    Motor: { base: 16.00, perKm: 1.2, perKmLong: 6.5, perMin: 0.15, min: 38.05 }
   }
 };
 
@@ -794,8 +796,8 @@ function applyDiscount(price){
 }
 const WA={support:'233509107179',verify:'233509107179'};  // WhatsApp numbers: country code first, no +
 const pct=()=>Math.round(PRICING.commission*100);
-const calcFare=(v,km,min)=>{const c=PRICING.fare[v],f=Math.max(c.min,c.base+c.perKm*km+c.perMin*min),r=PRICING.roundTo;return applyDiscount(Math.round(Math.ceil(f/r-1e-9)*r*100)/100);};
-const calcFareOriginal=(v,km,min)=>{const c=PRICING.fare[v],f=Math.max(c.min,c.base+c.perKm*km+c.perMin*min),r=PRICING.roundTo;return Math.round(Math.ceil(f/r-1e-9)*r*100)/100;};
+
+const calcFare=(v,km,min)=>{const c=PRICING.fare[v];let f=c.base+c.perMin*min;if(km<=PRICING.TIER_KM){f+=c.perKm*km;}else{f+=c.perKm*PRICING.TIER_KM+c.perKmLong*(km-PRICING.TIER_KM);}f=Math.max(c.min,f);const r=PRICING.roundTo;return applyDiscount(Math.round(Math.ceil(f/r-1e-9)*r*100)/100);};const calcFareOriginal=(v,km,min)=>{const c=PRICING.fare[v],f=Math.max(c.min,c.base+c.perKm*km+c.perMin*min),r=PRICING.roundTo;return Math.round(Math.ceil(f/r-1e-9)*r*100)/100;};
 function waUrl(n,t){var cleanPhone=String(n||'').replace(/\D/g,'');if(/^0\d{9}$/.test(cleanPhone))cleanPhone='233'+cleanPhone.slice(1);return 'whatsapp://send?phone='+cleanPhone+(t?'&text='+encodeURIComponent(t):'');}
 function openWA(n,t){var cleanPhone=String(n||'').replace(/\D/g,'');if(/^0\d{9}$/.test(cleanPhone))cleanPhone='233'+cleanPhone.slice(1);var msg=encodeURIComponent(t||'Hello TRIGO support');var url='whatsapp://send?phone='+cleanPhone+'&text='+msg;var webUrl='https://api.whatsapp.com/send?phone='+cleanPhone+'&text='+msg;var p=window.Capacitor&&window.Capacitor.Plugins;var fallback=function(){if(p&&p.Browser&&typeof p.Browser.open==='function'){Promise.resolve(p.Browser.open({url:webUrl})).catch(function(){window.location.href=url;});return;}if(window.cordova&&window.cordova.InAppBrowser&&typeof window.cordova.InAppBrowser.open==='function'){window.cordova.InAppBrowser.open(url,'_system');return;}window.location.href=url;};if(p){if(p.AppLauncher&&typeof p.AppLauncher.openUrl==='function'){Promise.resolve(p.AppLauncher.openUrl({url:url})).catch(fallback);return;}if(p.App&&typeof p.App.openUrl==='function'){Promise.resolve(p.App.openUrl({url:url})).catch(fallback);return;}if(p.Browser&&typeof p.Browser.open==='function'){Promise.resolve(p.Browser.open({url:webUrl})).catch(function(){window.location.href=url;});return;}}fallback();}
 function payOnline(amount,meta){return new Promise((res,rej)=>{
