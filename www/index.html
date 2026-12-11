@@ -777,13 +777,13 @@ const PRICING={
   roadFactor:1.15,          // straight-line -> road distance, used only if Google Directions is unavailable
   speed:{Tricycle:22,Motor:28}, // km/h, used for ETAs and the fallback trip time
   fare:{
-    Tricycle:{base:3, perKm:2.8, perMin:0.3, min:8},
-    Motor:{base:3, perKm:3.2, perMin:0.35, min:8},
+    Tricycle:{base:7, perKm:2.5, perMin:0.30, min:15},
+    Motor:{base:10, perKm:3.0, perMin:0.40, min:22},
   }
 };
 
 // DISCOUNT - For first 2 weeks
-const DISCOUNT_PERCENT = 20;
+const DISCOUNT_PERCENT = 8;
 const DISCOUNT_ACTIVE = true;
 
 function applyDiscount(price){

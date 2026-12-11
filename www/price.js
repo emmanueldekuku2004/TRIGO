@@ -3,16 +3,16 @@
 // Define standard pricing configuration for Ghana (GHS)
 const FARE_CONFIG = {
     PRAGYA: {
-        baseFare: 5.00,       // GHS 5.00 flat entry fee
+        baseFare: 7.00,       // GHS 7.00 flat entry fee
         ratePerKm: 2.50,      // GHS 2.50 per kilometer
         ratePerMinute: 0.30,  // GHS 0.30 per minute for traffic/duration
-        minimumFare: 7.00     // Minimum GHS charge for very short trips
+        minimumFare: 15.00     // Minimum GHS charge for very short trips
     },
     DELIVERY_BIKE: {
-        baseFare: 7.00,       // GHS 7.00 flat entry fee
+        baseFare: 10.00,       // GHS 7.00 flat entry fee
         ratePerKm: 3.00,      // GHS 3.00 per kilometer
         ratePerMinute: 0.40,  // GHS 0.40 per minute
-        minimumFare: 10.00    // Minimum GHS charge
+        minimumFare: 22.00    // Minimum GHS charge
     }
 };
 
