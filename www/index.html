@@ -1528,8 +1528,8 @@ if (km > 5) {
     var d1 = calcFare('Tricycle', km, min);
     var o2 = calcFareOriginal('Motor', km, min);
     var d2 = calcFare('Motor', km, min);
-    if(el1) el1.innerHTML = '<div style="line-height:1.2;text-align:right;"><span style="font-size:11px;color:#888;">Est. fare</span><br><s style="color:#999;font-size:12px;">GH₵'+o1.toFixed(2)+'</s> <b style="font-size:14px;">GH₵'+d1.toFixed(2)+'</b><br><span style="background:#00C853;color:#fff;padding:1px 6px;border-radius:8px;font-size:10px;font-weight:700;">SAVE 20% TODAY</span></div>';
-    if(el2) el2.innerHTML = '<div style="line-height:1.2;text-align:right;"><span style="font-size:11px;color:#888;">Est. fare</span><br><s style="color:#999;font-size:12px;">GH₵'+o2.toFixed(2)+'</s> <b style="font-size:14px;">GH₵'+d2.toFixed(2)+'</b><br><span style="background:#00C853;color:#fff;padding:1px 6px;border-radius:8px;font-size:10px;font-weight:700;">SAVE 20% TODAY</span></div>';
+    if(el1) el1.innerHTML = '<div style="line-height:1.2;text-align:right;"><span style="font-size:11px;color:#888;">Est. fare</span><br><s style="color:#999;font-size:12px;">GH₵'+o1.toFixed(2)+'</s> <b style="font-size:14px;">GH₵'+d1.toFixed(2)+'</b><br><span style="background:#00C853;color:#fff;padding:1px 6px;border-radius:8px;font-size:10px;font-weight:700;">SAVE 8% TODAY</span></div>';
+    if(el2) el2.innerHTML = '<div style="line-height:1.2;text-align:right;"><span style="font-size:11px;color:#888;">Est. fare</span><br><s style="color:#999;font-size:12px;">GH₵'+o2.toFixed(2)+'</s> <b style="font-size:14px;">GH₵'+d2.toFixed(2)+'</b><br><span style="background:#00C853;color:#fff;padding:1px 6px;border-radius:8px;font-size:10px;font-weight:700;">SAVE 8% TODAY</span></div>';
   }catch(e){}
 }
 setInterval(fixPrices, 1000);
