@@ -770,17 +770,19 @@ function rT(t){rtg=rtg.includes(t)?rtg.filter(x=>x!==t):[...rtg,t];rDraw()}
 /* =================== PRICING, PAYMENTS & WHATSAPP SETTINGS (edit these) =================== */
 const PAYSTACK_KEY='pk_live_1fd147b18809eed3582df8f7e59b259e2e6fd6d2'; // pk_live... (or pk_test... while testing)
 const PRICING={
-  TIER_KM: 3.3,
-roundTo: 0.5,
-  commission:0.10,          // TRIGO's share of every fare
-  enforceWallet:true,        // drivers need wallet balance >= commission to accept CASH rides
-  minTopup:5, minPayout:10,  // GH₵
-  roundTo:0.5,               // fares round up to the next 50 pesewas
-  roadFactor:1.15,          // straight-line -> road distance, used only if Google Directions is unavailable
-  speed:{Tricycle:22,Motor:28}, // km/h, used for ETAs and the fallback trip time
-  fare:{
-  Tricycle: { base: 14.70, perKm: 1.0, perKmLong: 6.0, perMin: 0.10, min: 5 },
-    Motor: { base: 16.00, perKm: 1.2, perKmLong: 6.5, perMin: 0.15, min: 38.05 }
+  TIER_KM: 4, // Motor starts rising from 4km
+  roundTo: 1, // was 5 - now allows 13, not forced to 15
+  commission: 0.10,
+  enforceWallet: true,
+  minTopup: 5, minPayout: 10,
+  roadFactor: 1.15,
+  speed: {Tricycle: 22, Motor: 28},
+  fare: {
+    // Tricycle: 1.2km/5mins = 13 even after 8%
+    // (6 + 1.2*3.0 + 5*0.40) = 11.60, 11.60 * 1.08 = 12.53 -> 13
+    Tricycle: { base: 6.00, perKm: 3.00, perKmLong: 3.00, perMin: 0.40, min: 10 },
+    // Motor: flat 35 until 4km, then + GH₵2.50 per extra km
+    Motor: { base: 35.00, perKm: 0, perKmLong: 2.50, perMin: 0, min: 35 }
   }
 };
 
@@ -797,7 +799,18 @@ function applyDiscount(price){
 const WA={support:'233509107179',verify:'233509107179'};  // WhatsApp numbers: country code first, no +
 const pct=()=>Math.round(PRICING.commission*100);
 
-const calcFare=(v,km,min)=>{const c=PRICING.fare[v];let f=c.base+c.perMin*min;if(km<=PRICING.TIER_KM){f+=c.perKm*km;}else{f+=c.perKm*PRICING.TIER_KM+c.perKmLong*(km-PRICING.TIER_KM);}f=Math.max(c.min,f);const r=PRICING.roundTo;return applyDiscount(Math.round(Math.ceil(f/r-1e-9)*r*100)/100);};const calcFareOriginal=(v,km,min)=>{const c=PRICING.fare[v],f=Math.max(c.min,c.base+c.perKm*km+c.perMin*min),r=PRICING.roundTo;return Math.round(Math.ceil(f/r-1e-9)*r*100)/100;};
+const calcFare=(v,km,min)=>{
+  const c=PRICING.fare[v];
+  if(v==='Motor'){
+    if(km <= 4) return 35;
+    let f = 35 + (km - 4) * c.perKmLong;
+    return Math.round(f);
+  }
+  let f = c.base + (c.perKm*km) + (c.perMin*min);
+  f = f * 1.08;
+  return Math.max(Math.round(f), c.min);
+};
+
 function waUrl(n,t){var cleanPhone=String(n||'').replace(/\D/g,'');if(/^0\d{9}$/.test(cleanPhone))cleanPhone='233'+cleanPhone.slice(1);return 'whatsapp://send?phone='+cleanPhone+(t?'&text='+encodeURIComponent(t):'');}
 function openWA(n,t){var cleanPhone=String(n||'').replace(/\D/g,'');if(/^0\d{9}$/.test(cleanPhone))cleanPhone='233'+cleanPhone.slice(1);var msg=encodeURIComponent(t||'Hello TRIGO support');var url='whatsapp://send?phone='+cleanPhone+'&text='+msg;var webUrl='https://api.whatsapp.com/send?phone='+cleanPhone+'&text='+msg;var p=window.Capacitor&&window.Capacitor.Plugins;var fallback=function(){if(p&&p.Browser&&typeof p.Browser.open==='function'){Promise.resolve(p.Browser.open({url:webUrl})).catch(function(){window.location.href=url;});return;}if(window.cordova&&window.cordova.InAppBrowser&&typeof window.cordova.InAppBrowser.open==='function'){window.cordova.InAppBrowser.open(url,'_system');return;}window.location.href=url;};if(p){if(p.AppLauncher&&typeof p.AppLauncher.openUrl==='function'){Promise.resolve(p.AppLauncher.openUrl({url:url})).catch(fallback);return;}if(p.App&&typeof p.App.openUrl==='function'){Promise.resolve(p.App.openUrl({url:url})).catch(fallback);return;}if(p.Browser&&typeof p.Browser.open==='function'){Promise.resolve(p.Browser.open({url:webUrl})).catch(function(){window.location.href=url;});return;}}fallback();}
 function payOnline(amount,meta){return new Promise((res,rej)=>{
@@ -1241,8 +1254,10 @@ async function doQuote(){clearTimeout(qT);const d=$('#dest').value.trim(),seq=++
   if(!d){QUOTE=null;showQuote();return null}
   if(!me){QUOTE=null;showQuote('Turn on location to see your fare');return null}
   $('#fareInfo').textContent='Calculating your fare…';
-  let r=null;try{r=await getRoute(me,d,destLL&&destLL.text===d?destLL:null)}catch(e){console.warn(e)}
-  if(seq!==qSeq)return QUOTE;
+  // FIX: use typed pickup if there is one, otherwise use GPS
+let fromLL=me;if(window.pickupLat&&window.pickupLng){fromLL={lat:window.pickupLat,lng:window.pickupLng};}  let r=null;try{r=await getRoute(fromLL,d,destLL&&destLL.text===d?destLL:null)}catch(e){console.warn(e)}
+  
+if(seq!==qSeq)return QUOTE;
   if(!r||!isFinite(r.km)){QUOTE=null;showQuote('We could not find that place. Check the destination.');return null}
   const km=Math.max(0.1,r.km),min=Math.max(1,r.min);
   if (r && r.ll && me) window.drawRoute(me.lat, me.lng, r.ll.lat, r.ll.lng);
@@ -1557,10 +1572,8 @@ function fixPickupAutocomplete(){
         if(place && place.geometry){
           var lat = place.geometry.location.lat();
           var lng = place.geometry.location.lng();
-          // Is this the pickup or destination? Check placeholder / id
-          var isPickup = (inp.id||'').toLowerCase().includes('pick') || (inp.placeholder||'').toLowerCase().includes('pick') || (inp.placeholder||'').toLowerCase().includes('pickup') || (inp.placeholder||'').toLowerCase().includes('from') || (inp.placeholder||'').toLowerCase().includes('origin');
-          // If it's the first input on page, assume pickup
-          if(!isPickup && inp === allInputs[0]) isPickup = true;
+          // Is this the pickup or destination? First input = pickup, second = destination
+          var isPickup = (inp === allInputs[0]);
           if(isPickup){
             window.pickupLat = lat; window.pickupLng = lng;
             window.startLat = lat; window.startLng = lng;
@@ -1570,8 +1583,9 @@ function fixPickupAutocomplete(){
           }
           if(typeof initMap === 'function') initMap(lat, lng);
           if(typeof updateRoute === 'function') updateRoute();
-          if(typeof calcRoute === 'function') calcRoute();
-          if(typeof fixPrices === 'function') fixPrices();
+if(typeof calcRoute === 'function') calcRoute();
+if(typeof fixPrices === 'function') fixPrices();
+if(typeof updateQuote === 'function') updateQuote();
         }
       });
     });
@@ -1594,6 +1608,7 @@ function fixPickupAutocomplete(){
                 if(typeof updateRoute === 'function') updateRoute();
                 if(typeof calcRoute === 'function') calcRoute();
                 if(typeof fixPrices === 'function') fixPrices();
+                if(typeof updateQuote === 'function') updateQuote();
                 alert('Pickup set to: ' + results[0].formatted_address);
               } else {
                 alert('Could not find that place. Try again.');
