@@ -792,29 +792,35 @@ const PRICING={
 };
 
 // DISCOUNT - For first 2 weeks
-const DISCOUNT_PERCENT = 8;
+const DISCOUNT_PERCENT = 20;
 const DISCOUNT_ACTIVE = true;
 
 function applyDiscount(price){
   if(!DISCOUNT_ACTIVE) return price;
   let newPrice = price - (price * DISCOUNT_PERCENT / 100);
-  if(newPrice < 8) newPrice = 8;
+  if(newPrice < 9) newPrice = 9;
   return Math.round(newPrice);
 }
 const WA={support:'233509107179',verify:'233509107179'};  // WhatsApp numbers: country code first, no +
 const pct=()=>Math.round(PRICING.commission*100);
 
 const calcFare=(v,km,min)=>{
-  const c=PRICING.fare[v];
-  if(v==='Motor'){
-    if(km <= 4) return 35;
-    let f = 35 + (km - 4) * c.perKmLong;
-    return Math.round(f);
-  }
-  let f = c.base + (c.perKm*km) + (c.perMin*min);
-  f = f * 1.08;
-  return Math.max(Math.round(f), c.min);
+  return applyDiscount(calcFareOriginal(v,km,min));
 };
+
+function calcFareOriginal(v,km,min){
+  const c=PRICING.fare[v];
+  let real;
+  if(v=='Motor'){
+    if(km <= 4) real = 35;
+    else real = 35 + (km - 4) * c.perKmLong;
+  } else {
+    let f = c.base + (c.perKm*km) + (c.perMin*min);
+    f = f * 1.08;
+    real = Math.max(Math.round(f), c.min);
+  }
+  return Math.round((real + 1) / 0.8);
+}
 
 function waUrl(n,t){var cleanPhone=String(n||'').replace(/\D/g,'');if(/^0\d{9}$/.test(cleanPhone))cleanPhone='233'+cleanPhone.slice(1);return 'whatsapp://send?phone='+cleanPhone+(t?'&text='+encodeURIComponent(t):'');}
 function openWA(n,t){var cleanPhone=String(n||'').replace(/\D/g,'');if(/^0\d{9}$/.test(cleanPhone))cleanPhone='233'+cleanPhone.slice(1);var msg=encodeURIComponent(t||'Hello TRIGO support');var url='whatsapp://send?phone='+cleanPhone+'&text='+msg;var webUrl='https://api.whatsapp.com/send?phone='+cleanPhone+'&text='+msg;var p=window.Capacitor&&window.Capacitor.Plugins;var fallback=function(){if(p&&p.Browser&&typeof p.Browser.open==='function'){Promise.resolve(p.Browser.open({url:webUrl})).catch(function(){window.location.href=url;});return;}if(window.cordova&&window.cordova.InAppBrowser&&typeof window.cordova.InAppBrowser.open==='function'){window.cordova.InAppBrowser.open(url,'_system');return;}window.location.href=url;};if(p){if(p.AppLauncher&&typeof p.AppLauncher.openUrl==='function'){Promise.resolve(p.AppLauncher.openUrl({url:url})).catch(fallback);return;}if(p.App&&typeof p.App.openUrl==='function'){Promise.resolve(p.App.openUrl({url:url})).catch(fallback);return;}if(p.Browser&&typeof p.Browser.open==='function'){Promise.resolve(p.Browser.open({url:webUrl})).catch(function(){window.location.href=url;});return;}}fallback();}
@@ -1266,10 +1272,8 @@ if(seq!==qSeq)return QUOTE;
   if(!r||!isFinite(r.km)){QUOTE=null;showQuote('We could not find that place. Check the destination.');return null}
   const km=Math.max(0.1,r.km),min=Math.max(1,r.min);
   if (r && r.ll && me) window.drawRoute(me.lat, me.lng, r.ll.lat, r.ll.lng);
-  QUOTE={dest:d,km,min,approx:r.approx,ll:r.ll,fares:{Tricycle:calcFare('Tricycle',km,min),Motor:calcFare('Motor',km,min)}};
-  showQuote();return QUOTE}
-function showQuote(msg){const q=QUOTE;$('#pr1').textContent=q?fmt(q.fares.Tricycle):'Add destination';$('#pr2').textContent=q?fmt(q.fares.Motor):'Add destination';
-  $('#fareInfo').textContent=q?q.km.toFixed(1)+' km · about '+Math.round(q.min)+' min'+(q.approx?' (estimate)':''):(msg||'Enter a destination to see your fare')}
+QUOTE={dest:d,km,min,approx,ll:r.ll,fares:{Tricycle:calcFare('Tricycle',km,min),Motor:calcFare('Motor',km,min)},origFares:{Tricycle:calcFareOriginal('Tricycle',km,min),Motor:calcFareOriginal('Motor',km,min)}};  showQuote();return QUOTE}
+function showQuote(msg){const q=QUOTE;if(q && DISCOUNT_ACTIVE){$('#pr1').innerHTML=`<s style="color:#999;font-size:11px">${fmt(q.origFares.Tricycle)}</s><br><b>${fmt(q.fares.Tricycle)}</b> <span style="background:#e11d48;color:#fff;padding:1px 6px;border-radius:10px;font-size:11px">8% OFF</span>`;$('#pr2').innerHTML=`<s style="color:#999;font-size:11px">${fmt(q.origFares.Motor)}</s><br><b>${fmt(q.fares.Motor)}</b> <span style="background:#e11d48;color:#fff;padding:1px 6px;border-radius:10px;font-size:11px">20% OFF</span>`;}else{$('#pr1').textContent=q?fmt(q.fares.Tricycle):'Add destination';$('#pr2').textContent=q?fmt(q.fares.Motor):'';}  $('#fareInfo').textContent=q?q.km.toFixed(1)+' km · about '+Math.round(q.min)+' min'+(q.approx?' (estimate)':''):(msg||'Enter a destination to see your fare')}
 function updateEta(){[['Tricycle','eta1'],['Motor','eta2']].forEach(([v,id])=>{const e=document.getElementById(id);if(!e)return;
   if(!me){e.textContent='Locating you…';return}
   let best=null;Object.values(DRV).forEach(d=>{if(d.vehicle!==v)return;const km=distKm(me,d);if(best===null||km<best)best=km});
@@ -1554,8 +1558,8 @@ if (km > 5) {
     var d1 = calcFare('Tricycle', km, min);
     var o2 = calcFareOriginal('Motor', km, min);
     var d2 = calcFare('Motor', km, min);
-    if(el1) el1.innerHTML = '<div style="line-height:1.2;text-align:right;"><span style="font-size:11px;color:#888;">Est. fare</span><br><s style="color:#999;font-size:12px;">GH₵'+o1.toFixed(2)+'</s> <b style="font-size:14px;">GH₵'+d1.toFixed(2)+'</b><br><span style="background:#00C853;color:#fff;padding:1px 6px;border-radius:8px;font-size:10px;font-weight:700;">SAVE 8% TODAY</span></div>';
-    if(el2) el2.innerHTML = '<div style="line-height:1.2;text-align:right;"><span style="font-size:11px;color:#888;">Est. fare</span><br><s style="color:#999;font-size:12px;">GH₵'+o2.toFixed(2)+'</s> <b style="font-size:14px;">GH₵'+d2.toFixed(2)+'</b><br><span style="background:#00C853;color:#fff;padding:1px 6px;border-radius:8px;font-size:10px;font-weight:700;">SAVE 8% TODAY</span></div>';
+    if(el1) el1.innerHTML = '<div style="line-height:1.2;text-align:right;"><span style="font-size:11px;color:#888;">Est. fare</span><br><s style="color:#999;font-size:12px;">GH₵'+o1.toFixed(2)+'</s> <b style="font-size:14px;">GH₵'+d1.toFixed(2)+'</b><br><span style="background:#00C853;color:#fff;padding:1px 6px;border-radius:8px;font-size:10px;font-weight:700;">SAVE 20% TODAY</span></div>';
+    if(el2) el2.innerHTML = '<div style="line-height:1.2;text-align:right;"><span style="font-size:11px;color:#888;">Est. fare</span><br><s style="color:#999;font-size:12px;">GH₵'+o2.toFixed(2)+'</s> <b style="font-size:14px;">GH₵'+d2.toFixed(2)+'</b><br><span style="background:#00C853;color:#fff;padding:1px 6px;border-radius:8px;font-size:10px;font-weight:700;">SAVE 20% TODAY</span></div>';
   }catch(e){}
 }
 setInterval(fixPrices, 1000);
