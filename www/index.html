@@ -375,6 +375,7 @@ input,select,textarea{border-radius:20px !important}
   <div class="eyebrow" style="margin-top:44px">OWNER EARNINGS</div>
   <h1>Your 10% platform share.</h1>
   <p class="sub">Use the fare calculator to see the split.</p>
+  <div style="background:#f0fdf4;border:1px dashed #16a34a;border-radius:12px;padding:14px;margin-top:12px;text-align:center"><div style="font-size:12px;color:#666">Referral Earnings - From Your Code EMMANUEL58</div><div style="font-size:26px;font-weight:800" id="refEarnAmt">GH₵ 0.00</div><div style="font-size:12px;color:#666">GH₵10 per Driver • GH₵5 per Rider you invite</div></div>
   <div class="card" style="margin-top:10px">
     <h2 style="font-size:20px">Fare calculator</h2>
     <div class="lab">Ride fare (GH₵)</div><input class="in" id="fare" type="number" value="24" min="0">
@@ -536,6 +537,8 @@ input,select,textarea{border-radius:20px !important}
   <div style="text-align:center;margin-top:28px"><div class="av" style="width:88px;height:88px;font-size:26px;margin:auto;display:grid;place-items:center;background:linear-gradient(#ecdcb5,#e8d4a4)">ED</div>
   <h2 style="font-size:32px;margin:22px 0 10px">Emmanuel Dekuku</h2><div style="color:var(--mut);font-size:14px">emmanueldekuku2004@gmail.com</div>
   <span class="pill" style="display:inline-block;margin-top:18px;font-size:11px;padding:7px 12px">Guest account</span></div>
+  <div style="background:#f0fdf4;border:1px dashed #16a34a;border-radius:12px;padding:12px;margin-top:16px;text-align:center"><div style="font-size:12px;color:#666">Your Referral Code - Share & Earn GH₵10 / GH₵5</div><div style="font-size:22px;font-weight:800;letter-spacing:2px" id="myRefCode">...</div><button class="btn-g" style="margin-top:8px" onclick="navigator.clipboard.writeText(document.getElementById('myRefCode').innerText);this.innerText='Copied!'">Copy Code</button></div>
+  <div id="refBox" style="margin-top:12px;border-top:1px solid #eee;padding-top:10px"><div style="font-size:13px;font-weight:700">Have a Referral Code?</div><div style="font-size:12px;color:#666">Paste the code of the person who invited you</div><div style="display:flex;gap:6px;margin-top:6px"><input id="refInput" placeholder="e.g. EMMANUEL58" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:8px;text-transform:uppercase"><button class="btn-g" onclick="applyRef()">Apply</button></div><div id="refMsg" style="font-size:12px;margin-top:6px"></div></div>
   <button class="opt" style="margin-top:30px" onclick="closeM();setMode('owner')"><div><b>Owner earnings</b><small>Explore your 10% platform share</small></div><span class="ck" style="color:#6b7a70">›</span></button>
   <div class="hint">Secure sign-in for riders, drivers and owners is coming soon.</div></div></div>
 
@@ -599,6 +602,7 @@ input,select,textarea{border-radius:20px !important}
   <button class="tg" id="rD" onclick="role('driver')">Driver</button>
 </div>
 
+<div class="lab">Referral Code (Optional)</div><input class="in" id="refCodeInput" placeholder="e.g. KWAME25 - If someone invited you">
 <label class="chk"><input type="checkbox" id="suC"><span>I agree to the <a href="#" onclick="openM('mTerms');return false" style="color:var(--green);font-weight:700">Terms and Privacy Policy</a>, and that TRIGO may use my live location to respond if I send an emergency alert.</span></label>
 <div class="err" id="eUp"></div><button type="button" class="btn-g find" id="signUpBtn" style="justify-content:center" onclick="signUp()">Create account</button>
 </div></div></div>
@@ -757,10 +761,8 @@ function sosR(b){$$('#sosA .opt').forEach(x=>x.classList.remove('sel'));b.classL
 const GUEST={name:'Guest',email:'',role:'guest'};let pend=null,vt='Tricycle',rIdx=0,rs=0,rtg=[];
 function needAuth(m,fn){pend=fn||null;aMode('in');if(m)$('#aS').textContent=m;$('#auth').style.display='block'}
 function closeAuth(){pend=null;$('#auth').style.display='none'}
-function profile(){cur?openM('mProf'):needAuth('')}
-function schedSave(){if(!cur){needAuth('Log in or sign up to schedule a ride.',schedSave);return}closeM();toast('Saved. Scheduled rides open when drivers are available.')}
-function vtSel(b,v){vt=v;$$('#vt .tg').forEach(x=>x.classList.toggle('on',x===b))}
-
+function profile(){cur?openM('mProf'):needAuth('');try{const me=auth.currentUser;if(me){db.collection('users').doc(me.uid).get().then(d=>{let c=d.exists?d.data().referralCode:null;if(!c){c=((d.data().name||'TRIGO').split(' ')[0].toUpperCase().replace(/[^A-Z]/g,'')+Math.floor(100+Math.random()*900)).slice(0,10);db.collection('users').doc(me.uid).update({referralCode:c});}document.getElementById('myRefCode').innerText=c;const e=document.getElementById('refEarnAmt');if(e)e.innerText='GH₵ '+(d.data().referralEarnings||0).toFixed(2);})}}catch(e){}}function vtSel(b,v){vt=v;$$('#vt .tg').forEach(x=>x.classList.toggle('on',x===b))}
+async function applyRef(){try{const me=auth.currentUser;if(!me)return;const inp=document.getElementById('refInput');const msg=document.getElementById('refMsg');const code=inp.value.trim().toUpperCase();if(!code){msg.innerText='Enter a code first';return;}const my=await db.collection('users').doc(me.uid).get();const myData=my.data()||{};if(myData.referredBy){msg.innerText='You already used a code: '+myData.referredBy;return;}if(code===(myData.referralCode||'')){msg.innerText='You cannot use your own code';return;}const q=await db.collection('users').where('referralCode','==',code).get();if(q.empty){msg.innerText='Code not found. Check and try again';return;}const bonus=(myData.role==='driver'?10:5);await db.collection('users').doc(q.docs[0].id).update({referralEarnings:firebase.firestore.FieldValue.increment(bonus),wallet:firebase.firestore.FieldValue.increment(bonus)});await db.collection('users').doc(me.uid).update({referredBy:code});msg.innerText='Success! Code applied. Inviter earned GH₵'+bonus;inp.value='';document.getElementById('refBox').style.display='none';}catch(e){document.getElementById('refMsg').innerText='Error, try again';}}
 
 function rates(){try{return JSON.parse(localStorage.getItem('trigo_rates_'+cur.id)||'{}')}catch(e){return{}}}
 
@@ -964,8 +966,7 @@ async function signUp(){const n=$('#suN').value.trim(),ph=nph($('#suP').value),e
  E.textContent='Creating your account…';busy=true;let u=null;
  try{const pi=await db.collection('phoneIndex').doc(ph).get();if(pi.exists){E.textContent='An account with this phone number already exists.';busy=false;return}
   u=(await auth.createUserWithEmailAndPassword(e,w)).user;await u.updateProfile({displayName:n});
-  await db.collection('users').doc(u.uid).set({name:n,phone:ph,email:e,role:rl,createdAt:TS()});await db.collection('phoneIndex').doc(ph).set({uid:u.uid,email:e});
-  await u.sendEmailVerification();await auth.signOut();busy=false;aMode('in');$('#liId').value=e;const o=$('#eIn');o.className='ok';
+const C=(n.split(' ')[0].toUpperCase().replace(/[^A-Z]/g,'')+Math.floor(100+Math.random()*900)).slice(0,10);const R=$('#refCodeInput')?$('#refCodeInput').value.trim().toUpperCase():'';await db.collection('users').doc(u.uid).set({name:n,phone:ph,email:e,role:rl,createdAt:TS(),referralCode:C,referredBy:R||null});if(R){db.collection('users').where('referralCode','==',R).get().then(q=>{if(!q.empty)db.collection('users').doc(q.docs[0].id).update({wallet:firebase.firestore.FieldValue.increment(rl==='driver'?10:5)})})}await db.collection('phoneIndex').doc(ph).set({uid:u.uid,email:e});  await u.sendEmailVerification();await auth.signOut();busy=false;aMode('in');$('#liId').value=e;const o=$('#eIn');o.className='ok';
   o.textContent='Account created. We sent a verification link to '+e+'. Open it, then log in here. Check your spam folder if you do not see it.'}
  catch(err){busy=false;if(u){try{await u.delete()}catch(x){}}E.textContent=u?'We could not save your profile. Check your internet and try again.':fbMsg(err)}}
 async function logIn(){const id=$('#liId').value.trim(),w=$('#liPw').value,E=$('#eIn');E.className='err';if(!id||!w)return E.textContent='Enter your email or phone and your password.';E.textContent='Logging in…';busy=true;
@@ -995,7 +996,7 @@ if (userRole !== targetRole) {
     busy = false;
     if (result.user) {
       await loadUser(result.user, true);
-    }
+try{const doc=await db.collection('users').doc(result.user.uid).get();const data=doc.exists?doc.data():{};if(!data.referredBy){const R=prompt('Did someone invite you? Enter their Referral Code (Optional) - e.g. EMMANUEL58');if(R&&R.trim()){const code=R.trim().toUpperCase();const q=await db.collection('users').where('referralCode','==',code).get();if(!q.empty){const bonus=(data.role==='driver'?10:5);await db.collection('users').doc(q.docs[0].id).update({referralEarnings:firebase.firestore.FieldValue.increment(bonus),wallet:firebase.firestore.FieldValue.increment(bonus)});}await db.collection('users').doc(result.user.uid).update({referredBy:code});}}}catch(e){}    }
   } catch (err) {
     busy = false;
     const errEl = $('#ein');
