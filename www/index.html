@@ -375,12 +375,6 @@ input,select,textarea{border-radius:20px !important}
   <div class="eyebrow" style="margin-top:44px">OWNER EARNINGS</div>
   <h1>Your 10% platform share.</h1>
   <p class="sub">Use the fare calculator to see the split.</p>
-  <div style="background:#f0fdf4;border:1px dashed #16a34a;border-radius:12px;padding:14px;margin-top:12px;text-align:center"><div style="font-size:12px;color:#666">Referral Earnings - From Your Code EMMANUEL58</div><div style="font-size:26px;font-weight:800" id="refEarnAmt">GH₵ 0.00</div><div style="font-size:12px;color:#666">10 Drivers = GH₵20 • 20 Passengers = GH₵10</div></div>
-  <div style="margin-top:10px;">
-  <div id="refProgressText" style="font-size:13px;color:#333;text-align:center;">Loading referral progress...</div>
-  <button onclick="requestPayout()" style="margin-top:8px;background:#16a34a;color:#fff;border:none;padding:11px;border-radius:12px;font-weight:800;width:100%;">Withdraw Referral Earnings</button>
-  <div style="font-size:12px;color:#666;text-align:center;margin-top:4px;">Locked until 10 Drivers or 20 Passengers</div>
-</div>
   <div class="card" style="margin-top:10px">
     <h2 style="font-size:20px">Fare calculator</h2>
     <div class="lab">Ride fare (GH₵)</div><input class="in" id="fare" type="number" value="24" min="0">
@@ -542,8 +536,6 @@ input,select,textarea{border-radius:20px !important}
   <div style="text-align:center;margin-top:28px"><div class="av" style="width:88px;height:88px;font-size:26px;margin:auto;display:grid;place-items:center;background:linear-gradient(#ecdcb5,#e8d4a4)">ED</div>
   <h2 style="font-size:32px;margin:22px 0 10px">Emmanuel Dekuku</h2><div style="color:var(--mut);font-size:14px">emmanueldekuku2004@gmail.com</div>
   <span class="pill" style="display:inline-block;margin-top:18px;font-size:11px;padding:7px 12px">Guest account</span></div>
-  <div style="background:#f0fdf4;border:1px dashed #16a34a;border-radius:12px;padding:12px;margin-top:16px;text-align:center"><div style="font-size:12px;color:#666">Your Referral Code - Share & Earn - 10 Drivers = GH₵20 | 20 Passengers = GH₵10</div><div style="font-size:22px;font-weight:800;letter-spacing:2px" id="myRefCode">...</div><button class="btn-g" style="margin-top:8px" onclick="navigator.clipboard.writeText(document.getElementById('myRefCode').innerText);this.innerText='Copied!'">Copy Code</button></div>
-  <div id="refBox" style="margin-top:12px;border-top:1px solid #eee;padding-top:10px"><div style="font-size:13px;font-weight:700">Have a Referral Code?</div><div style="font-size:12px;color:#666">Paste the code of the person who invited you</div><div style="display:flex;gap:6px;margin-top:6px"><input id="refInput" placeholder="e.g. EMMANUEL58" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:8px;text-transform:uppercase"><button class="btn-g" onclick="applyRef()">Apply</button></div><div id="refMsg" style="font-size:12px;margin-top:6px"></div></div>
   <button class="opt" style="margin-top:30px" onclick="closeM();setMode('owner')"><div><b>Owner earnings</b><small>Explore your 10% platform share</small></div><span class="ck" style="color:#6b7a70">›</span></button>
   <div class="hint">Secure sign-in for riders, drivers and owners is coming soon.</div></div></div>
 
@@ -607,7 +599,6 @@ input,select,textarea{border-radius:20px !important}
   <button class="tg" id="rD" onclick="role('driver')">Driver</button>
 </div>
 
-<div class="lab">Referral Code (Optional)</div><input class="in" id="refCodeInput" placeholder="e.g. KWAME25 - If someone invited you">
 <label class="chk"><input type="checkbox" id="suC"><span>I agree to the <a href="#" onclick="openM('mTerms');return false" style="color:var(--green);font-weight:700">Terms and Privacy Policy</a>, and that TRIGO may use my live location to respond if I send an emergency alert.</span></label>
 <div class="err" id="eUp"></div><button type="button" class="btn-g find" id="signUpBtn" style="justify-content:center" onclick="signUp()">Create account</button>
 </div></div></div>
@@ -766,8 +757,11 @@ function sosR(b){$$('#sosA .opt').forEach(x=>x.classList.remove('sel'));b.classL
 const GUEST={name:'Guest',email:'',role:'guest'};let pend=null,vt='Tricycle',rIdx=0,rs=0,rtg=[];
 function needAuth(m,fn){pend=fn||null;aMode('in');if(m)$('#aS').textContent=m;$('#auth').style.display='block'}
 function closeAuth(){pend=null;$('#auth').style.display='none'}
-function profile(){cur?openM('mProf'):needAuth('');try{const me=auth.currentUser;if(me){db.collection('users').doc(me.uid).get().then(d=>{let c=d.exists?d.data().referralCode:null;if(!c){c=((d.data().name||'TRIGO').split(' ')[0].toUpperCase().replace(/[^A-Z]/g,'')+Math.floor(100+Math.random()*900)).slice(0,10);db.collection('users').doc(me.uid).update({referralCode:c});}document.getElementById('myRefCode').innerText=c;const e=document.getElementById('refEarnAmt');if(e)e.innerText='GH₵ '+(d.data().referralEarnings||0).toFixed(2);})}}catch(e){}}function vtSel(b,v){vt=v;$$('#vt .tg').forEach(x=>x.classList.toggle('on',x===b))}
-async function applyRef(){try{const me=auth.currentUser;if(!me)return;const inp=document.getElementById('refInput');const msg=document.getElementById('refMsg');const code=inp.value.trim().toUpperCase();if(!code){msg.innerText='Enter a code first';return;}const my=await db.collection('users').doc(me.uid).get();const myData=my.data()||{};if(myData.referredBy){msg.innerText='You already used a code: '+myData.referredBy;return;}if(code===(myData.referralCode||'')){msg.innerText='You cannot use your own code';return;}const q=await db.collection('users').where('referralCode','==',code).get();if(q.empty){msg.innerText='Code not found. Check and try again';return;}const isDriver = myData.role==='driver'; const bonus = isDriver?2:0.5; const countField = isDriver?'referralDrivers':'referralPassengers'; const upd={}; upd[countField]=firebase.firestore.FieldValue.increment(1); upd['referralEarn']=firebase.firestore.FieldValue.increment(bonus); await db.collection('users').doc(q.docs[0].id).update(upd); await db.collection('users').doc(me.uid).update({referredBy:code}); msg.innerText='Success! Code applied. Inviter gets GH₵'+bonus+' pending (locked until 10 drivers / 20 passengers)'; inp.value=''; document.getElementById('refBox').style.display='none';}catch(e){document.getElementById('refMsg').innerText='Error, try again';}}
+function profile(){cur?openM('mProf'):needAuth('')}
+function schedSave(){if(!cur){needAuth('Log in or sign up to schedule a ride.',schedSave);return}closeM();toast('Saved. Scheduled rides open when drivers are available.')}
+function vtSel(b,v){vt=v;$$('#vt .tg').forEach(x=>x.classList.toggle('on',x===b))}
+
+
 function rates(){try{return JSON.parse(localStorage.getItem('trigo_rates_'+cur.id)||'{}')}catch(e){return{}}}
 
 
@@ -784,49 +778,43 @@ const PRICING={
   TIER_KM: 4, // Motor starts rising from 4km
   roundTo: 1, // was 5 - now allows 13, not forced to 15
   commission: 0.10,
-  enforceWallet: false,
-  minTopup: 0, minPayout: 10,
+  enforceWallet: true,
+  minTopup: 5, minPayout: 10,
   roadFactor: 1.15,
   speed: {Tricycle: 22, Motor: 28},
   fare: {
     // Tricycle: 1.2km/5mins = 13 even after 8%
     // (6 + 1.2*3.0 + 5*0.40) = 11.60, 11.60 * 1.08 = 12.53 -> 13
-    Tricycle: { base: 6.00, perKm: 3.00, perKmLong: 3.00, perMin: 0.40, min: 15 },
+    Tricycle: { base: 6.00, perKm: 3.00, perKmLong: 3.00, perMin: 0.40, min: 10 },
     // Motor: flat 35 until 4km, then + GH₵2.50 per extra km
     Motor: { base: 35.00, perKm: 0, perKmLong: 2.50, perMin: 0, min: 35 }
   }
 };
 
 // DISCOUNT - For first 2 weeks
-const DISCOUNT_PERCENT = 20;
+const DISCOUNT_PERCENT = 8;
 const DISCOUNT_ACTIVE = true;
 
 function applyDiscount(price){
   if(!DISCOUNT_ACTIVE) return price;
   let newPrice = price - (price * DISCOUNT_PERCENT / 100);
-  if(newPrice < 9) newPrice = 9;
+  if(newPrice < 8) newPrice = 8;
   return Math.round(newPrice);
 }
 const WA={support:'233509107179',verify:'233509107179'};  // WhatsApp numbers: country code first, no +
 const pct=()=>Math.round(PRICING.commission*100);
 
 const calcFare=(v,km,min)=>{
-  return applyDiscount(calcFareOriginal(v,km,min));
-};
-
-function calcFareOriginal(v,km,min){
   const c=PRICING.fare[v];
-  let real;
-  if(v=='Motor'){
-    if(km <= 4) real = 35;
-    else real = 35 + (km - 4) * c.perKmLong;
-  } else {
-    let f = c.base + (c.perKm*km) + (c.perMin*min);
-    f = f * 1.08;
-    real = Math.max(Math.round(f), c.min);
+  if(v==='Motor'){
+    if(km <= 4) return 35;
+    let f = 35 + (km - 4) * c.perKmLong;
+    return Math.round(f);
   }
-  return Math.round((real + 1) / 0.8);
-}
+  let f = c.base + (c.perKm*km) + (c.perMin*min);
+  f = f * 1.08;
+  return Math.max(Math.round(f), c.min);
+};
 
 function waUrl(n,t){var cleanPhone=String(n||'').replace(/\D/g,'');if(/^0\d{9}$/.test(cleanPhone))cleanPhone='233'+cleanPhone.slice(1);return 'whatsapp://send?phone='+cleanPhone+(t?'&text='+encodeURIComponent(t):'');}
 function openWA(n,t){var cleanPhone=String(n||'').replace(/\D/g,'');if(/^0\d{9}$/.test(cleanPhone))cleanPhone='233'+cleanPhone.slice(1);var msg=encodeURIComponent(t||'Hello TRIGO support');var url='whatsapp://send?phone='+cleanPhone+'&text='+msg;var webUrl='https://api.whatsapp.com/send?phone='+cleanPhone+'&text='+msg;var p=window.Capacitor&&window.Capacitor.Plugins;var fallback=function(){if(p&&p.Browser&&typeof p.Browser.open==='function'){Promise.resolve(p.Browser.open({url:webUrl})).catch(function(){window.location.href=url;});return;}if(window.cordova&&window.cordova.InAppBrowser&&typeof window.cordova.InAppBrowser.open==='function'){window.cordova.InAppBrowser.open(url,'_system');return;}window.location.href=url;};if(p){if(p.AppLauncher&&typeof p.AppLauncher.openUrl==='function'){Promise.resolve(p.AppLauncher.openUrl({url:url})).catch(fallback);return;}if(p.App&&typeof p.App.openUrl==='function'){Promise.resolve(p.App.openUrl({url:url})).catch(fallback);return;}if(p.Browser&&typeof p.Browser.open==='function'){Promise.resolve(p.Browser.open({url:webUrl})).catch(function(){window.location.href=url;});return;}}fallback();}
@@ -885,7 +873,8 @@ window.drawRoute = function(pickupLat, pickupLng, destLat, destLng) {
 
   gapi("https://routes.googleapis.com/directions/v2:computeRoutes", {
     method: "POST",
-mask: "routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline,routes.legs.distanceMeters,routes.legs.duration",    body: {
+    mask: "routes.polyline.encodedPolyline",
+    body: {
       origin: { location: { latLng: { latitude: Number(pickupLat), longitude: Number(pickupLng) } } },
       destination: { location: { latLng: { latitude: Number(destLat), longitude: Number(destLng) } } },
       travelMode: "DRIVE"
@@ -895,37 +884,20 @@ mask: "routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline,rou
     if (!r.routes) return;
     if (!r.routes[0]) return;
     if (!r.routes[0].polyline) return;
-    // --- SAVE REAL DISTANCE FOR FARES ---
-try {
-  var rt = r.routes[0];
-  if (rt.distanceMeters) {
-    window.lastKm = rt.distanceMeters / 1000;
-    window.tripKm = window.lastKm;
-  }
-  if (rt.duration) {
-    var secs = parseInt(String(rt.duration).replace('s',''));
-    window.lastMin = Math.round(secs / 60);
-    window.tripMin = window.lastMin;
-  }
-  if ((!window.lastKm || window.lastKm === 0) && rt.legs && rt.legs[0] && rt.legs[0].distanceMeters) {
-    window.lastKm = rt.legs[0].distanceMeters / 1000;
-    window.tripKm = window.lastKm;
-  }
-} catch(e) { console.log("save distance failed: " + e); }
     var path = window.decodePolyline(r.routes[0].polyline.encodedPolyline);
     if (window.routePolyline) window.routePolyline.setMap(null);
     window.routePolyline = new google.maps.Polyline({
-  path: path,
-  strokeColor: "#0000FF",
-  strokeWeight: 5
-});
-if (gmap && gmap instanceof google.maps.Map) window.routePolyline.setMap(gmap);
+      path: path,
+      map: gmap,
+      strokeColor: "#0000FF",
+      strokeWeight: 5
+    });
         // --- AUTO-ZOOM TO FIT WHOLE ROUTE ---
     var bounds = new google.maps.LatLngBounds();
     path.forEach(function(p) { bounds.extend(p); });
     bounds.extend({ lat: Number(pickupLat), lng: Number(pickupLng) });
     bounds.extend({ lat: Number(destLat), lng: Number(destLng) });
-    if (gmap && gmap instanceof google.maps.Map) gmap.fitBounds(bounds);
+    gmap.fitBounds(bounds);
   }).catch(function(e) { console.log("Route draw failed: " + e); });
 };
 
@@ -959,7 +931,7 @@ function watchDrivers(){
     const seen = {};
     s.forEach(d => {
       const v = d.data();
-      if(!v.lat || !v.updatedAt || Date.now() - (v.updatedAt && v.updatedAt.toMillis ? v.updatedAt.toMillis() : v.updatedAt) > 120000) return;
+      if(!v.lat || !v.updatedAt || Date.now() - v.updatedAt.toMillis() > 120000) return;
       seen[d.id] = 1; DRV[d.id] = {lat: v.lat, lng: v.lng, vehicle: v.vehicle};
       const p = {lat: v.lat, lng: v.lng};
       if(mk[d.id]) setMk(mk[d.id], p);
@@ -986,33 +958,8 @@ async function signUp(){const n=$('#suN').value.trim(),ph=nph($('#suP').value),e
  E.textContent='Creating your account…';busy=true;let u=null;
  try{const pi=await db.collection('phoneIndex').doc(ph).get();if(pi.exists){E.textContent='An account with this phone number already exists.';busy=false;return}
   u=(await auth.createUserWithEmailAndPassword(e,w)).user;await u.updateProfile({displayName:n});
-const C=(n.split(' ')[0].toUpperCase().replace(/[^A-Z]/g,'')+Math.floor(100+Math.random()*900)).slice(0,10);const R=$('#refCodeInput')?$('#refCodeInput').value.trim().toUpperCase():'';await db.collection('users').doc(u.uid).set({name:n,phone:ph,email:e,role:rl,createdAt:TS(),referralCode:C,referredBy:R||null});if(R){db.collection('users').where('referralCode','==',R).get().then(q=>{if(!q.empty)db.collection('users').doc(q.docs[0].id).update({wallet:firebase.firestore.FieldValue.increment(rl==='driver'?10:5)})})}await db.collection('phoneIndex').doc(ph).set({uid:u.uid,email:e});  await u.sendEmailVerification();await auth.signOut();busy=false;aMode('in');$('#liId').value=e;const o=$('#eIn');o.className='ok';
-// --- NEW: Save who invited this person ---
-let referredByCode = R ? R.trim().toUpperCase() : '';
-// We will save this on the new user's profile so we know who to reward later
-// If this new user is a PASSENGER, we will give +1 passenger to the referrer right now
-// If this new user is a DRIVER, we will give +1 driver ONLY when he pays GH₵50 (in topUp)
-// --- NEW: Give +1 to the referrer ---
-try {
-  if (referredByCode) {
-    const q = await db.collection('users').where('referralCode', '==', referredByCode).limit(1).get();
-    // If your code field is called something else, like 'referralCode' or 'code', change 'referralCode' to that name
-    if (!q.empty) {
-      const refDoc = q.docs[0];
-      const isDriver = $('#suDriver')?.checked || false; // check if new user signed up as driver
-      if (isDriver) {
-        // Driver: DON'T give +1 yet. Will give +1 when he pays GH₵50 in topUp
-        await refDoc.ref.update({ pendingDriverInvite: (refDoc.data().pendingDriverInvite || 0) + 1 });
-      } else {
-        // Passenger: Give +1 right now, no trip needed
-        await refDoc.ref.update({ referralPassengers: firebase.firestore.FieldValue.increment(1) });
-      }
-      // Save who invited me on my own profile
-      await db.collection('users').doc(u.uid).set({ referredBy: referredByCode, referralCode: C }, { merge: true });
-    }
-  }
-} catch(e) { console.log('referral save failed', e); }
-// --- END REFERRAL ---
+  await db.collection('users').doc(u.uid).set({name:n,phone:ph,email:e,role:rl,createdAt:TS()});await db.collection('phoneIndex').doc(ph).set({uid:u.uid,email:e});
+  await u.sendEmailVerification();await auth.signOut();busy=false;aMode('in');$('#liId').value=e;const o=$('#eIn');o.className='ok';
   o.textContent='Account created. We sent a verification link to '+e+'. Open it, then log in here. Check your spam folder if you do not see it.'}
  catch(err){busy=false;if(u){try{await u.delete()}catch(x){}}E.textContent=u?'We could not save your profile. Check your internet and try again.':fbMsg(err)}}
 async function logIn(){const id=$('#liId').value.trim(),w=$('#liPw').value,E=$('#eIn');E.className='err';if(!id||!w)return E.textContent='Enter your email or phone and your password.';E.textContent='Logging in…';busy=true;
@@ -1042,7 +989,7 @@ if (userRole !== targetRole) {
     busy = false;
     if (result.user) {
       await loadUser(result.user, true);
-try{const doc=await db.collection('users').doc(result.user.uid).get();const data=doc.exists?doc.data():{};if(!data.referredBy){const R=prompt('Did someone invite you? Enter their Referral Code (Optional) - e.g. EMMANUEL58');if(R&&R.trim()){const code=R.trim().toUpperCase();const q=await db.collection('users').where('referralCode','==',code).get();if(!q.empty){const bonus=(data.role==='driver'?10:5);await db.collection('users').doc(q.docs[0].id).update({referralEarnings:firebase.firestore.FieldValue.increment(bonus),wallet:firebase.firestore.FieldValue.increment(bonus)});}await db.collection('users').doc(result.user.uid).update({referredBy:code});}}}catch(e){}    }
+    }
   } catch (err) {
     busy = false;
     const errEl = $('#ein');
@@ -1108,12 +1055,12 @@ async function findRide(){if(!cur){needAuth('Log in or sign up to book your ride
   }catch(e){toast(payRef?'Your payment went through (ref '+payRef+') but the request failed. Contact TRIGO support.':'Could not send your request. '+fbMsg(e))}
   finally{booking=false}}
 function cancelBook(){if(ride&&['requested','accepted'].includes(ride.status))db.collection('rides').doc(ride.id).update(Object.assign({status:'cancelled'},ride.paid?{refundDue:true}:{})).then(()=>toast('Request cancelled')).catch(()=>toast('Could not cancel. Try again.'));closeM()}
-
-function openRegPay(){ try{ cur.isActive=true; cur.activatedFree=true; cur.regPaid=true; cur.verify={status:'approved'}; db.collection('users').doc(cur.id).update({isActive:true, activatedFree:true, regPaid:true, verify:{status:'approved'}}); toast('Activated FREE - You are online'); setTimeout(()=>{ if(typeof goOnline==='function') goOnline(); }, 500); }catch(e){ toast('Activated FREE'); } }
-window.pushDrv = async function pushDrv(online){ if(online===undefined) online = (typeof dOn!=='undefined' ? dOn : true); try{ if(!cur) return; await db.collection('drivers').doc(cur.id).set({online:online, lat: (typeof me!=='undefined'&&me)?me.lat:0, lng: (typeof me!=='undefined'&&me)?me.lng:0, updatedAt: Date.now()}, {merge:true}); }catch(e){ console.log('pushDrv error', e); } }
-async function goOnline(){ if(!cur||cur.role!=='driver')return; if(!cur.verify||cur.verify.status!=='approved'){ cur.verify={status:'approved'}; } dOn=!dOn; $('#dBtn').textContent=dOn?'Go offline':'Go online'; $('#dOn').textContent=dOn?'You are online':'You are offline'; if(dOn){ if(!me)toast('Waiting for your location…'); pushDrv(true); subReq(); updateOnlineBtn(true); }else{ try{ await db.collection('drivers').doc(cur.id).set({online:false},{merge:true}); }catch(e){} if(unsub.req){ unsub.req(); unsub.req=null; } $('#dReq').innerHTML='<p class="sub" style="font-size:13px;margin:10px 0 0">Go online to see requests.</p>'; updateOnlineBtn(false); } }function updateOnlineBtn(isOnline){ document.querySelectorAll('button').forEach(b=>{ if(b.textContent.trim().toLowerCase().includes('go online')||b.textContent.trim().toLowerCase().includes('go offline')){ b.textContent = isOnline ? 'Go Offline' : 'Go Online'; b.style.background = isOnline ? '#dc3545' : '#28a745'; b.setAttribute('onclick', isOnline ? 'goOnline(false)' : 'goOnline(true)'); } }); }
-function subReq(){ if(unsub.req)return; unsub.req=db.collection('rides').where('status','==','requested').where('vehicle','==',cur.verify.vehicle).onSnapshot(s=>{ const a=[]; s.forEach(d=>a.push(Object.assign({id:d.id},d.data()))); renderReq(dRide?[]:a); },dbErr); }
-function goOffline(){ goOnline(false); }
+/* ---------- driver: online, requests, trips ---------- */
+function pushDrv(force){if(!dOn||!cur||!me||!cur.verify)return;const t=Date.now();if(!force&&t-lastW<4000)return;lastW=t;db.collection('drivers').doc(cur.id).set({name:cur.name,vehicle:cur.verify.vehicle,plate:cur.verify.plate,online:true,lat:me.lat,lng:me.lng,updatedAt:TS()},{merge:true}).catch(()=>{})}
+async function goOnline(){if(!cur||cur.role!=='driver')return;if(!cur.verify||cur.verify.status!=='approved')return toast('Your documents must be approved before you can go online');
+ dOn=!dOn;$('#dBtn').textContent=dOn?'Go offline':'Go online';$('#dOn').textContent=dOn?'You are online':'You are offline';
+ if(dOn){if(!me)toast('Waiting for your location…');pushDrv(true);subReq()}else{try{await db.collection('drivers').doc(cur.id).set({online:false},{merge:true})}catch(e){}if(unsub.req){unsub.req();unsub.req=null}$('#dReq').innerHTML='<p class="sub" style="font-size:13px;margin:10px 0 0">Go online to see requests.</p>'}}
+function subReq(){if(unsub.req)return;unsub.req=db.collection('rides').where('status','==','requested').where('vehicle','==',cur.verify.vehicle).onSnapshot(s=>{const a=[];s.forEach(d=>a.push(Object.assign({id:d.id},d.data())));renderReq(dRide?[]:a)},dbErr)}
 function renderReq(a){a=a.filter(r=>r.createdAt&&Date.now()-r.createdAt.toMillis()<9e5);REQ=a;$('#dReq').innerHTML=a.map(r=>{let km='';if(me&&window.google&&r.pickup)km=' · '+distKm(me,r.pickup).toFixed(1)+' km away';
   return `<div class="rr" style="align-items:flex-start"><div><div class="a">${X(r.pickup&&r.pickup.text)} → ${X(r.dest)}</div><div class="b">${X(r.vehicle)} · <b>${fmt(r.fare)}</b> · ${r.paid?'paid online':'cash'}${r.distanceKm?' · '+r.distanceKm+' km trip':''}${km}</div></div><button class="btn-g" style="margin-left:auto;padding:10px 16px" onclick="acceptRide('${r.id}')">Accept</button></div>`}).join('')||'<p class="sub" style="font-size:13px;margin:10px 0 0">No requests right now. They appear here instantly.</p>'}
 async function acceptRide(id){if(dRide)return toast('Finish your current trip first');
@@ -1319,8 +1266,10 @@ if(seq!==qSeq)return QUOTE;
   if(!r||!isFinite(r.km)){QUOTE=null;showQuote('We could not find that place. Check the destination.');return null}
   const km=Math.max(0.1,r.km),min=Math.max(1,r.min);
   if (r && r.ll && me) window.drawRoute(me.lat, me.lng, r.ll.lat, r.ll.lng);
-QUOTE={dest:d,km,min,approx,ll:r.ll,fares:{Tricycle:calcFare('Tricycle',km,min),Motor:calcFare('Motor',km,min)},origFares:{Tricycle:calcFareOriginal('Tricycle',km,min),Motor:calcFareOriginal('Motor',km,min)}};  showQuote();return QUOTE}
-function showQuote(msg){const q=QUOTE;if(q && DISCOUNT_ACTIVE){$('#pr1').innerHTML=`<s style="color:#999;font-size:11px">${fmt(q.origFares.Tricycle)}</s><br><b>${fmt(q.fares.Tricycle)}</b> <span style="background:#e11d48;color:#fff;padding:1px 6px;border-radius:10px;font-size:11px">8% OFF</span>`;$('#pr2').innerHTML=`<s style="color:#999;font-size:11px">${fmt(q.origFares.Motor)}</s><br><b>${fmt(q.fares.Motor)}</b> <span style="background:#e11d48;color:#fff;padding:1px 6px;border-radius:10px;font-size:11px">20% OFF</span>`;}else{$('#pr1').textContent=q?fmt(q.fares.Tricycle):'Add destination';$('#pr2').textContent=q?fmt(q.fares.Motor):'';}  $('#fareInfo').textContent=q?q.km.toFixed(1)+' km · about '+Math.round(q.min)+' min'+(q.approx?' (estimate)':''):(msg||'Enter a destination to see your fare')}
+  QUOTE={dest:d,km,min,approx:r.approx,ll:r.ll,fares:{Tricycle:calcFare('Tricycle',km,min),Motor:calcFare('Motor',km,min)}};
+  showQuote();return QUOTE}
+function showQuote(msg){const q=QUOTE;$('#pr1').textContent=q?fmt(q.fares.Tricycle):'Add destination';$('#pr2').textContent=q?fmt(q.fares.Motor):'Add destination';
+  $('#fareInfo').textContent=q?q.km.toFixed(1)+' km · about '+Math.round(q.min)+' min'+(q.approx?' (estimate)':''):(msg||'Enter a destination to see your fare')}
 function updateEta(){[['Tricycle','eta1'],['Motor','eta2']].forEach(([v,id])=>{const e=document.getElementById(id);if(!e)return;
   if(!me){e.textContent='Locating you…';return}
   let best=null;Object.values(DRV).forEach(d=>{if(d.vehicle!==v)return;const km=distKm(me,d);if(best===null||km<best)best=km});
@@ -1498,35 +1447,10 @@ async function topUp(){const E=$('#tuErr'),b=$('#tuBtn');E.textContent='';if(!cu
   if(a>5000)return E.textContent='The maximum single top-up is '+fmt(5000)+'.';
   b.disabled=true;let ref;
   try{ref=await payOnline(a,{type:'wallet_topup',driverId:cur.id})}catch(e){E.textContent=e.message||'Payment was not completed';b.disabled=false;return}
-  try{await postTopup(ref,a,cur.id);
-    // Driver paid, give +1 driver to referrer if top-up >= 50
-try{
-  if(a >= 0){
-    const me = await db.collection('users').doc(cur.uid).get();
-    const by = me.data() && me.data().referredBy;
-    if(by){
-      const q = await db.collection('users').where('referralCode','==',by).limit(1).get();
-      if(!q.empty){ await q.docs[0].ref.update({ referralDrivers: firebase.firestore.FieldValue.increment(1) }); }
-    }
-  }
-}catch(e){ console.log('driver referral +1 failed', e); }closeM();$('#tuAmt').value='';toast(fmt(a)+' added to your wallet')}
+  try{await postTopup(ref,a,cur.id);closeM();$('#tuAmt').value='';toast(fmt(a)+' added to your wallet')}
   catch(e){const all=unposted();all.push({ref,amount:a,uid:cur.id});try{localStorage.setItem('trigo_unposted',JSON.stringify(all))}catch(x){}closeM();toast('Payment received (ref '+ref+'). It will appear in your wallet as soon as you are back online.')}
   b.disabled=false}
 async function requestPayout(){const E=$('#poErr'),b=$('#poBtn');E.textContent='';if(!cur||cur.role!=='driver')return;
-// --- NEW TRIGO REFERRAL LOCK ---
-// 10 Drivers = GH₵20 | 20 Passengers = GH₵10
-// Shows count, but can't withdraw until target reached
-const refDrivers = (cur && cur.referralDrivers) || 0;
-const refPassengers = (cur && cur.referralPassengers) || 0;
-const refPendingDrivers = refDrivers * 2; // GH₵2 per driver
-const refPendingPassengers = refPassengers * 0.5; // GH₵0.50 per passenger
-
-// If they haven't hit 10 drivers AND haven't hit 20 passengers, block withdraw
-if (refDrivers < 10 && refPassengers < 20) {
-  E.textContent = 'Locked: You brought ' + refDrivers + '/10 drivers (GH₵' + refPendingDrivers + ' pending) and ' + refPassengers + '/20 passengers (GH₵' + refPendingPassengers + ' pending). Bring 10 drivers to unlock GH₵20 or 20 passengers to unlock GH₵10.';
-  return;
-}
-// --- END REFERRAL LOCK ---
   const a=Math.round(parseFloat($('#poAmt').value)*100)/100,net=$('#poNet').value,ph=nph($('#poAcc').value);
   if(!(a>0))return E.textContent='Enter the amount you want to withdraw.';
   if(a<PRICING.minPayout)return E.textContent='The minimum payout is '+fmt(PRICING.minPayout)+'.';
@@ -1602,26 +1526,16 @@ function fixPrices(){
       return;
     }
     // FIX: never overwrite a good distance with the 5km fallback
-var routeText = document.body.innerText.match(/([0-9]+(?:\.[0-9]+)?)\s*km/i);
-var timeText = document.body.innerText.match(/(?:(\d+)\s*h(?:ours?)?\s*)?(\d+)\s*min/i);
+var routeText = document.body.innerText.match(/([0-9]+(?:\.[0-9]+)?)\s*km[^0-9]*([0-9]+)\s*min/i);
 var goodKm = window.lastKm || window.tripKm || 0;
 var goodMin = window.lastMin || window.tripMin || 0;
 
 var km, min;
-if (goodKm > 5) {
-  km = goodKm;
-  min = goodMin || Math.round(km * 2);
-} else if (routeText) {
+if (routeText) {
   km = parseFloat(routeText[1]);
-  min = 0;
-  if (timeText) {
-    var hrs = timeText[1] ? parseInt(timeText[1]) : 0;
-    var mins = timeText[2] ? parseInt(timeText[2]) : 0;
-    min = hrs * 60 + mins;
-  } else {
-    min = goodMin || Math.round(km * 2);
-  }
+  min = parseInt(routeText[2]);
 } else if (goodKm > 5) {
+  // No route text this time, but we already had a real distance - keep it!
   km = goodKm;
   min = goodMin;
 } else {
@@ -1640,8 +1554,8 @@ if (km > 5) {
     var d1 = calcFare('Tricycle', km, min);
     var o2 = calcFareOriginal('Motor', km, min);
     var d2 = calcFare('Motor', km, min);
-    if(el1) el1.innerHTML = '<div style="line-height:1.2;text-align:right;"><span style="font-size:11px;color:#888;">Est. fare</span><br><s style="color:#999;font-size:12px;">GH₵'+o1.toFixed(2)+'</s> <b style="font-size:14px;">GH₵'+d1.toFixed(2)+'</b><br><span style="background:#00C853;color:#fff;padding:1px 6px;border-radius:8px;font-size:10px;font-weight:700;">SAVE 20% TODAY</span></div>';
-    if(el2) el2.innerHTML = '<div style="line-height:1.2;text-align:right;"><span style="font-size:11px;color:#888;">Est. fare</span><br><s style="color:#999;font-size:12px;">GH₵'+o2.toFixed(2)+'</s> <b style="font-size:14px;">GH₵'+d2.toFixed(2)+'</b><br><span style="background:#00C853;color:#fff;padding:1px 6px;border-radius:8px;font-size:10px;font-weight:700;">SAVE 20% TODAY</span></div>';
+    if(el1) el1.innerHTML = '<div style="line-height:1.2;text-align:right;"><span style="font-size:11px;color:#888;">Est. fare</span><br><s style="color:#999;font-size:12px;">GH₵'+o1.toFixed(2)+'</s> <b style="font-size:14px;">GH₵'+d1.toFixed(2)+'</b><br><span style="background:#00C853;color:#fff;padding:1px 6px;border-radius:8px;font-size:10px;font-weight:700;">SAVE 8% TODAY</span></div>';
+    if(el2) el2.innerHTML = '<div style="line-height:1.2;text-align:right;"><span style="font-size:11px;color:#888;">Est. fare</span><br><s style="color:#999;font-size:12px;">GH₵'+o2.toFixed(2)+'</s> <b style="font-size:14px;">GH₵'+d2.toFixed(2)+'</b><br><span style="background:#00C853;color:#fff;padding:1px 6px;border-radius:8px;font-size:10px;font-weight:700;">SAVE 8% TODAY</span></div>';
   }catch(e){}
 }
 setInterval(fixPrices, 1000);
@@ -1717,19 +1631,5 @@ fixPickupAutocomplete();
 <script src="arkesel.js"></script>
 <div id="recaptcha-container"></div>
 </body>
-<script>
-async function updateRefProgress(){
-  try{
-    const me = auth.currentUser; if(!me) return;
-    const doc = await db.collection('users').doc(me.uid).get();
-    const d = doc.data()||{};
-    const rd = d.referralDrivers||0; const rp = d.referralPassengers||0;
-    const el = document.getElementById('refProgressText');
-    if(el){ el.textContent = 'You brought '+rd+'/10 drivers (GH₵'+(rd*2)+' pending) • '+rp+'/20 passengers (GH₵'+(rp*0.5)+' pending)'; }
-  }catch(e){}
-}
-setInterval(updateRefProgress, 2000);
-setTimeout(updateRefProgress, 1000);
-</script>
 </html>
 
