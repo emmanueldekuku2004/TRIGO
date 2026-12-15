@@ -1718,5 +1718,19 @@ fixPickupAutocomplete();
 <script src="arkesel.js"></script>
 <div id="recaptcha-container"></div>
 </body>
+<script>
+async function updateRefProgress(){
+  try{
+    const me = auth.currentUser; if(!me) return;
+    const doc = await db.collection('users').doc(me.uid).get();
+    const d = doc.data()||{};
+    const rd = d.referralDrivers||0; const rp = d.referralPassengers||0;
+    const el = document.getElementById('refProgressText');
+    if(el){ el.textContent = 'You brought '+rd+'/10 drivers (GH₵'+(rd*2)+' pending) • '+rp+'/20 passengers (GH₵'+(rp*0.5)+' pending)'; }
+  }catch(e){}
+}
+setInterval(updateRefProgress, 2000);
+setTimeout(updateRefProgress, 1000);
+</script>
 </html>
 
