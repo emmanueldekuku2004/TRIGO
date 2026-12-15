@@ -892,6 +892,23 @@ window.drawRoute = function(pickupLat, pickupLng, destLat, destLng) {
     if (!r.routes) return;
     if (!r.routes[0]) return;
     if (!r.routes[0].polyline) return;
+    // --- SAVE REAL DISTANCE FOR FARES ---
+try {
+  var rt = r.routes[0];
+  if (rt.distanceMeters) {
+    window.lastKm = rt.distanceMeters / 1000;
+    window.tripKm = window.lastKm;
+  }
+  if (rt.duration) {
+    var secs = parseInt(String(rt.duration).replace('s',''));
+    window.lastMin = Math.round(secs / 60);
+    window.tripMin = window.lastMin;
+  }
+  if ((!window.lastKm || window.lastKm === 0) && rt.legs && rt.legs[0] && rt.legs[0].distanceMeters) {
+    window.lastKm = rt.legs[0].distanceMeters / 1000;
+    window.tripKm = window.lastKm;
+  }
+} catch(e) { console.log("save distance failed: " + e); }
     var path = window.decodePolyline(r.routes[0].polyline.encodedPolyline);
     if (window.routePolyline) window.routePolyline.setMap(null);
     window.routePolyline = new google.maps.Polyline({
