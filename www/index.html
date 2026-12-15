@@ -375,7 +375,12 @@ input,select,textarea{border-radius:20px !important}
   <div class="eyebrow" style="margin-top:44px">OWNER EARNINGS</div>
   <h1>Your 10% platform share.</h1>
   <p class="sub">Use the fare calculator to see the split.</p>
-  <div style="background:#f0fdf4;border:1px dashed #16a34a;border-radius:12px;padding:14px;margin-top:12px;text-align:center"><div style="font-size:12px;color:#666">Referral Earnings - From Your Code EMMANUEL58</div><div style="font-size:26px;font-weight:800" id="refEarnAmt">GH₵ 0.00</div><div style="font-size:12px;color:#666">GH₵10 per Driver • GH₵5 per Rider you invite</div></div>
+  <div style="background:#f0fdf4;border:1px dashed #16a34a;border-radius:12px;padding:14px;margin-top:12px;text-align:center"><div style="font-size:12px;color:#666">Referral Earnings - From Your Code EMMANUEL58</div><div style="font-size:26px;font-weight:800" id="refEarnAmt">GH₵ 0.00</div><div style="font-size:12px;color:#666">10 Drivers = GH₵20 • 20 Passengers = GH₵10</div></div>
+  <div style="margin-top:10px;">
+  <div id="refProgressText" style="font-size:13px;color:#333;text-align:center;">Loading referral progress...</div>
+  <button onclick="requestPayout()" style="margin-top:8px;background:#16a34a;color:#fff;border:none;padding:11px;border-radius:12px;font-weight:800;width:100%;">Withdraw Referral Earnings</button>
+  <div style="font-size:12px;color:#666;text-align:center;margin-top:4px;">Locked until 10 Drivers or 20 Passengers</div>
+</div>
   <div class="card" style="margin-top:10px">
     <h2 style="font-size:20px">Fare calculator</h2>
     <div class="lab">Ride fare (GH₵)</div><input class="in" id="fare" type="number" value="24" min="0">
@@ -991,8 +996,8 @@ let referredByCode = R ? R.trim().toUpperCase() : '';
 // --- NEW: Give +1 to the referrer ---
 try {
   if (referredByCode) {
-    const q = await db.collection('users').where('myCode', '==', referredByCode).limit(1).get();
-    // If your code field is called something else, like 'referralCode' or 'code', change 'myCode' to that name
+    const q = await db.collection('users').where('referralCode', '==', referredByCode).limit(1).get();
+    // If your code field is called something else, like 'referralCode' or 'code', change 'referralCode' to that name
     if (!q.empty) {
       const refDoc = q.docs[0];
       const isDriver = $('#suDriver')?.checked || false; // check if new user signed up as driver
@@ -1004,7 +1009,7 @@ try {
         await refDoc.ref.update({ referralPassengers: firebase.firestore.FieldValue.increment(1) });
       }
       // Save who invited me on my own profile
-      await db.collection('users').doc(u.uid).set({ referredBy: referredByCode, myCode: C }, { merge: true });
+      await db.collection('users').doc(u.uid).set({ referredBy: referredByCode, referralCode: C }, { merge: true });
     }
   }
 } catch(e) { console.log('referral save failed', e); }
@@ -1502,7 +1507,7 @@ try{
     const me = await db.collection('users').doc(cur.uid).get();
     const by = me.data() && me.data().referredBy;
     if(by){
-      const q = await db.collection('users').where('myCode','==',by).limit(1).get();
+      const q = await db.collection('users').where('referralCode','==',by).limit(1).get();
       if(!q.empty){ await q.docs[0].ref.update({ referralDrivers: firebase.firestore.FieldValue.increment(1) }); }
     }
   }
