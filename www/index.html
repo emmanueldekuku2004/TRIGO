@@ -1555,7 +1555,10 @@ var goodKm = window.lastKm || window.tripKm || 0;
 var goodMin = window.lastMin || window.tripMin || 0;
 
 var km, min;
-if (routeText) {
+if (goodKm > 5) {
+  km = goodKm;
+  min = goodMin || Math.round(km * 2);
+} else if (routeText) {
   km = parseFloat(routeText[1]);
   min = 0;
   if (timeText) {
