@@ -1532,16 +1532,23 @@ function fixPrices(){
       return;
     }
     // FIX: never overwrite a good distance with the 5km fallback
-var routeText = document.body.innerText.match(/([0-9]+(?:\.[0-9]+)?)\s*km[^0-9]*([0-9]+)\s*min/i);
+var routeText = document.body.innerText.match(/([0-9]+(?:\.[0-9]+)?)\s*km/i);
+var timeText = document.body.innerText.match(/(?:(\d+)\s*h(?:ours?)?\s*)?(\d+)\s*min/i);
 var goodKm = window.lastKm || window.tripKm || 0;
 var goodMin = window.lastMin || window.tripMin || 0;
 
 var km, min;
 if (routeText) {
   km = parseFloat(routeText[1]);
-  min = parseInt(routeText[2]);
+  min = 0;
+  if (timeText) {
+    var hrs = timeText[1] ? parseInt(timeText[1]) : 0;
+    var mins = timeText[2] ? parseInt(timeText[2]) : 0;
+    min = hrs * 60 + mins;
+  } else {
+    min = goodMin || Math.round(km * 2);
+  }
 } else if (goodKm > 5) {
-  // No route text this time, but we already had a real distance - keep it!
   km = goodKm;
   min = goodMin;
 } else {
