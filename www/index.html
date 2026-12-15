@@ -881,8 +881,7 @@ window.drawRoute = function(pickupLat, pickupLng, destLat, destLng) {
 
   gapi("https://routes.googleapis.com/directions/v2:computeRoutes", {
     method: "POST",
-    mask: "routes.polyline.encodedPolyline",
-    body: {
+mask: "routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline,routes.legs.distanceMeters,routes.legs.duration",    body: {
       origin: { location: { latLng: { latitude: Number(pickupLat), longitude: Number(pickupLng) } } },
       destination: { location: { latLng: { latitude: Number(destLat), longitude: Number(destLng) } } },
       travelMode: "DRIVE"
