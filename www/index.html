@@ -537,7 +537,7 @@ input,select,textarea{border-radius:20px !important}
   <div style="text-align:center;margin-top:28px"><div class="av" style="width:88px;height:88px;font-size:26px;margin:auto;display:grid;place-items:center;background:linear-gradient(#ecdcb5,#e8d4a4)">ED</div>
   <h2 style="font-size:32px;margin:22px 0 10px">Emmanuel Dekuku</h2><div style="color:var(--mut);font-size:14px">emmanueldekuku2004@gmail.com</div>
   <span class="pill" style="display:inline-block;margin-top:18px;font-size:11px;padding:7px 12px">Guest account</span></div>
-  <div style="background:#f0fdf4;border:1px dashed #16a34a;border-radius:12px;padding:12px;margin-top:16px;text-align:center"><div style="font-size:12px;color:#666">Your Referral Code - Share & Earn GH₵10 / GH₵5</div><div style="font-size:22px;font-weight:800;letter-spacing:2px" id="myRefCode">...</div><button class="btn-g" style="margin-top:8px" onclick="navigator.clipboard.writeText(document.getElementById('myRefCode').innerText);this.innerText='Copied!'">Copy Code</button></div>
+  <div style="background:#f0fdf4;border:1px dashed #16a34a;border-radius:12px;padding:12px;margin-top:16px;text-align:center"><div style="font-size:12px;color:#666">Your Referral Code - Share & Earn - 10 Drivers = GH₵20 | 20 Passengers = GH₵10</div><div style="font-size:22px;font-weight:800;letter-spacing:2px" id="myRefCode">...</div><button class="btn-g" style="margin-top:8px" onclick="navigator.clipboard.writeText(document.getElementById('myRefCode').innerText);this.innerText='Copied!'">Copy Code</button></div>
   <div id="refBox" style="margin-top:12px;border-top:1px solid #eee;padding-top:10px"><div style="font-size:13px;font-weight:700">Have a Referral Code?</div><div style="font-size:12px;color:#666">Paste the code of the person who invited you</div><div style="display:flex;gap:6px;margin-top:6px"><input id="refInput" placeholder="e.g. EMMANUEL58" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:8px;text-transform:uppercase"><button class="btn-g" onclick="applyRef()">Apply</button></div><div id="refMsg" style="font-size:12px;margin-top:6px"></div></div>
   <button class="opt" style="margin-top:30px" onclick="closeM();setMode('owner')"><div><b>Owner earnings</b><small>Explore your 10% platform share</small></div><span class="ck" style="color:#6b7a70">›</span></button>
   <div class="hint">Secure sign-in for riders, drivers and owners is coming soon.</div></div></div>
@@ -983,6 +983,32 @@ async function signUp(){const n=$('#suN').value.trim(),ph=nph($('#suP').value),e
  try{const pi=await db.collection('phoneIndex').doc(ph).get();if(pi.exists){E.textContent='An account with this phone number already exists.';busy=false;return}
   u=(await auth.createUserWithEmailAndPassword(e,w)).user;await u.updateProfile({displayName:n});
 const C=(n.split(' ')[0].toUpperCase().replace(/[^A-Z]/g,'')+Math.floor(100+Math.random()*900)).slice(0,10);const R=$('#refCodeInput')?$('#refCodeInput').value.trim().toUpperCase():'';await db.collection('users').doc(u.uid).set({name:n,phone:ph,email:e,role:rl,createdAt:TS(),referralCode:C,referredBy:R||null});if(R){db.collection('users').where('referralCode','==',R).get().then(q=>{if(!q.empty)db.collection('users').doc(q.docs[0].id).update({wallet:firebase.firestore.FieldValue.increment(rl==='driver'?10:5)})})}await db.collection('phoneIndex').doc(ph).set({uid:u.uid,email:e});  await u.sendEmailVerification();await auth.signOut();busy=false;aMode('in');$('#liId').value=e;const o=$('#eIn');o.className='ok';
+// --- NEW: Save who invited this person ---
+let referredByCode = R ? R.trim().toUpperCase() : '';
+// We will save this on the new user's profile so we know who to reward later
+// If this new user is a PASSENGER, we will give +1 passenger to the referrer right now
+// If this new user is a DRIVER, we will give +1 driver ONLY when he pays GH₵50 (in topUp)
+// --- NEW: Give +1 to the referrer ---
+try {
+  if (referredByCode) {
+    const q = await db.collection('users').where('myCode', '==', referredByCode).limit(1).get();
+    // If your code field is called something else, like 'referralCode' or 'code', change 'myCode' to that name
+    if (!q.empty) {
+      const refDoc = q.docs[0];
+      const isDriver = $('#suDriver')?.checked || false; // check if new user signed up as driver
+      if (isDriver) {
+        // Driver: DON'T give +1 yet. Will give +1 when he pays GH₵50 in topUp
+        await refDoc.ref.update({ pendingDriverInvite: (refDoc.data().pendingDriverInvite || 0) + 1 });
+      } else {
+        // Passenger: Give +1 right now, no trip needed
+        await refDoc.ref.update({ referralPassengers: firebase.firestore.FieldValue.increment(1) });
+      }
+      // Save who invited me on my own profile
+      await db.collection('users').doc(u.uid).set({ referredBy: referredByCode, myCode: C }, { merge: true });
+    }
+  }
+} catch(e) { console.log('referral save failed', e); }
+// --- END REFERRAL ---
   o.textContent='Account created. We sent a verification link to '+e+'. Open it, then log in here. Check your spam folder if you do not see it.'}
  catch(err){busy=false;if(u){try{await u.delete()}catch(x){}}E.textContent=u?'We could not save your profile. Check your internet and try again.':fbMsg(err)}}
 async function logIn(){const id=$('#liId').value.trim(),w=$('#liPw').value,E=$('#eIn');E.className='err';if(!id||!w)return E.textContent='Enter your email or phone and your password.';E.textContent='Logging in…';busy=true;
@@ -1469,10 +1495,35 @@ async function topUp(){const E=$('#tuErr'),b=$('#tuBtn');E.textContent='';if(!cu
   if(a>5000)return E.textContent='The maximum single top-up is '+fmt(5000)+'.';
   b.disabled=true;let ref;
   try{ref=await payOnline(a,{type:'wallet_topup',driverId:cur.id})}catch(e){E.textContent=e.message||'Payment was not completed';b.disabled=false;return}
-  try{await postTopup(ref,a,cur.id);closeM();$('#tuAmt').value='';toast(fmt(a)+' added to your wallet')}
+  try{await postTopup(ref,a,cur.id);
+    // Driver paid, give +1 driver to referrer if top-up >= 50
+try{
+  if(a >= 50){
+    const me = await db.collection('users').doc(cur.uid).get();
+    const by = me.data() && me.data().referredBy;
+    if(by){
+      const q = await db.collection('users').where('myCode','==',by).limit(1).get();
+      if(!q.empty){ await q.docs[0].ref.update({ referralDrivers: firebase.firestore.FieldValue.increment(1) }); }
+    }
+  }
+}catch(e){ console.log('driver referral +1 failed', e); }closeM();$('#tuAmt').value='';toast(fmt(a)+' added to your wallet')}
   catch(e){const all=unposted();all.push({ref,amount:a,uid:cur.id});try{localStorage.setItem('trigo_unposted',JSON.stringify(all))}catch(x){}closeM();toast('Payment received (ref '+ref+'). It will appear in your wallet as soon as you are back online.')}
   b.disabled=false}
 async function requestPayout(){const E=$('#poErr'),b=$('#poBtn');E.textContent='';if(!cur||cur.role!=='driver')return;
+// --- NEW TRIGO REFERRAL LOCK ---
+// 10 Drivers = GH₵20 | 20 Passengers = GH₵10
+// Shows count, but can't withdraw until target reached
+const refDrivers = (cur && cur.referralDrivers) || 0;
+const refPassengers = (cur && cur.referralPassengers) || 0;
+const refPendingDrivers = refDrivers * 2; // GH₵2 per driver
+const refPendingPassengers = refPassengers * 0.5; // GH₵0.50 per passenger
+
+// If they haven't hit 10 drivers AND haven't hit 20 passengers, block withdraw
+if (refDrivers < 10 && refPassengers < 20) {
+  E.textContent = 'Locked: You brought ' + refDrivers + '/10 drivers (GH₵' + refPendingDrivers + ' pending) and ' + refPassengers + '/20 passengers (GH₵' + refPendingPassengers + ' pending). Bring 10 drivers to unlock GH₵20 or 20 passengers to unlock GH₵10.';
+  return;
+}
+// --- END REFERRAL LOCK ---
   const a=Math.round(parseFloat($('#poAmt').value)*100)/100,net=$('#poNet').value,ph=nph($('#poAcc').value);
   if(!(a>0))return E.textContent='Enter the amount you want to withdraw.';
   if(a<PRICING.minPayout)return E.textContent='The minimum payout is '+fmt(PRICING.minPayout)+'.';
