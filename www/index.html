@@ -1502,7 +1502,7 @@ async function topUp(){const E=$('#tuErr'),b=$('#tuBtn');E.textContent='';if(!cu
   try{await postTopup(ref,a,cur.id);
     // Driver paid, give +1 driver to referrer if top-up >= 50
 try{
-  if(a >= 50){
+  if(a >= 0){
     const me = await db.collection('users').doc(cur.uid).get();
     const by = me.data() && me.data().referredBy;
     if(by){
