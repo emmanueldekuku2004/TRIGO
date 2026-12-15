@@ -784,14 +784,14 @@ const PRICING={
   TIER_KM: 4, // Motor starts rising from 4km
   roundTo: 1, // was 5 - now allows 13, not forced to 15
   commission: 0.10,
-  enforceWallet: true,
-  minTopup: 5, minPayout: 10,
+  enforceWallet: false,
+  minTopup: 0, minPayout: 10,
   roadFactor: 1.15,
   speed: {Tricycle: 22, Motor: 28},
   fare: {
     // Tricycle: 1.2km/5mins = 13 even after 8%
     // (6 + 1.2*3.0 + 5*0.40) = 11.60, 11.60 * 1.08 = 12.53 -> 13
-    Tricycle: { base: 6.00, perKm: 3.00, perKmLong: 3.00, perMin: 0.40, min: 10 },
+    Tricycle: { base: 6.00, perKm: 3.00, perKmLong: 3.00, perMin: 0.40, min: 15 },
     // Motor: flat 35 until 4km, then + GH₵2.50 per extra km
     Motor: { base: 35.00, perKm: 0, perKmLong: 2.50, perMin: 0, min: 35 }
   }
