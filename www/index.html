@@ -915,17 +915,17 @@ try {
     var path = window.decodePolyline(r.routes[0].polyline.encodedPolyline);
     if (window.routePolyline) window.routePolyline.setMap(null);
     window.routePolyline = new google.maps.Polyline({
-      path: path,
-      map: gmap,
-      strokeColor: "#0000FF",
-      strokeWeight: 5
-    });
+  path: path,
+  strokeColor: "#0000FF",
+  strokeWeight: 5
+});
+if (gmap && gmap instanceof google.maps.Map) window.routePolyline.setMap(gmap);
         // --- AUTO-ZOOM TO FIT WHOLE ROUTE ---
     var bounds = new google.maps.LatLngBounds();
     path.forEach(function(p) { bounds.extend(p); });
     bounds.extend({ lat: Number(pickupLat), lng: Number(pickupLng) });
     bounds.extend({ lat: Number(destLat), lng: Number(destLng) });
-    gmap.fitBounds(bounds);
+    if (gmap && gmap instanceof google.maps.Map) gmap.fitBounds(bounds);
   }).catch(function(e) { console.log("Route draw failed: " + e); });
 };
 
