@@ -6,8 +6,9 @@ let userMarker;
 // Initialize Google Maps
 function initMap(lat, lng) {
   const userPos = { lat, lng };
-
-  // Create map instance
+  // Reuse the main map from index.html - don't create a second Map on same div
+  if (window.gmap && window.gmap instanceof google.maps.Map) { map = window.gmap; }
+  else {
   map = new google.maps.Map(document.getElementById("map"), {
     center: userPos,
     zoom: 16,
@@ -15,6 +16,7 @@ function initMap(lat, lng) {
     zoomControl: false,
     gestureHandling: "greedy",
   });
+  }
 
   // Drop a custom marker for the user
   userMarker = new google.maps.Marker({
