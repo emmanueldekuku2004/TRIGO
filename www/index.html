@@ -785,7 +785,7 @@ const PRICING={
   fare: {
     // Tricycle: 1.2km/5mins = 13 even after 8%
     // (6 + 1.2*3.0 + 5*0.40) = 11.60, 11.60 * 1.08 = 12.53 -> 13
-    Tricycle: { base: 6.00, perKm: 3.00, perKmLong: 3.00, perMin: 0.40, min: 10 },
+    Tricycle: { base: 7.50, perKm: 3.50, perKmLong: 3.50, perMin: 0.40, min: 13 },
     // Motor: flat 35 until 4km, then + GH₵2.50 per extra km
     Motor: { base: 35.00, perKm: 0, perKmLong: 2.50, perMin: 0, min: 35 }
   }
@@ -805,15 +805,16 @@ const WA={support:'233509107179',verify:'233509107179'};  // WhatsApp numbers: c
 const pct=()=>Math.round(PRICING.commission*100);
 
 const calcFare=(v,km,min)=>{
-  const c=PRICING.fare[v];
-  if(v==='Motor'){
-    if(km <= 4) return 35;
-    let f = 35 + (km - 4) * c.perKmLong;
-    return Math.round(f);
+  const key=String(v).toLowerCase().includes('motor')?'Motor':'Tricycle';
+  const c=PRICING.fare[key];
+  if(key==='Motor'){
+    if(km<=4) return applyDiscount(35);
+    let f=35+(km-4)*c.perKmLong;
+    return applyDiscount(Math.round(f));
   }
-  let f = c.base + (c.perKm*km) + (c.perMin*min);
-  f = f * 1.08;
-  return Math.max(Math.round(f), c.min);
+  let f=c.base+(c.perKm*km)+(c.perMin*min);
+  f=f*1.08;
+  return applyDiscount(Math.max(Math.round(f),c.min));
 };
 
 function waUrl(n,t){var cleanPhone=String(n||'').replace(/\D/g,'');if(/^0\d{9}$/.test(cleanPhone))cleanPhone='233'+cleanPhone.slice(1);return 'whatsapp://send?phone='+cleanPhone+(t?'&text='+encodeURIComponent(t):'');}
@@ -1514,6 +1515,18 @@ function decide(id,st){let note='';if(st==='rejected'){note=prompt('Reason (the 
 initMap(5.6037,-0.1870);startWatch();initPlaces();watchPricing();
 
 // FIX - Show clear estimated price only after destination
+const calcFareOriginal=(v,km,min)=>{
+  const key=String(v).toLowerCase().includes('motor')?'Motor':'Tricycle';
+  const c=PRICING.fare[key];
+  if(key==='Motor'){
+    if(km<=4) return 35;
+    return Math.round(35+(km-4)*c.perKmLong);
+  }
+  let f=c.base+(c.perKm*km)+(c.perMin*min);
+  f=f*1.08;
+  return Math.max(Math.round(f),c.min);
+};
+
 function fixPrices(){
   try{
     var destInput = document.getElementById('dest');
