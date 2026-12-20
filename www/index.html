@@ -365,7 +365,7 @@ input,select,textarea{border-radius:20px !important}
     <div style="padding:0 24px"><div class="tabs" id="tabs"><button class="on" data-f="all">All rides</button><button data-f="done">Completed</button><button data-f="sch">Scheduled</button><button data-f="can">Cancelled</button></div>
     <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8a9a8e" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><input id="q" placeholder="Search your rides"></div></div>
     <div class="tbl" style="margin-left:0;margin-right:0"><table><thead><tr><th>Journey</th><th>Date</th><th>Ride</th><th>Fare</th><th>Rating</th></tr></thead><tbody id="tb"></tbody></table></div>
-    <div class="tfoot" style="padding:0 24px"><span>4 rides</span><button class="link" onclick="toast('Export is coming soon')">⤓ Export rides</button></div>
+    <div class="tfoot" style="padding:0 24px"><span>4 rides</span><button class="link" onclick="exportRides()">↓ Export rides</button>
   </div>
   <div class="sched"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#6f9060" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><div><h3>One less thing to think about.</h3><p>Plan tomorrow's trip with a scheduled ride.</p><button class="btn-w" onclick="openM('mSched')">Schedule a ride →</button></div></div>
 </section>
@@ -510,8 +510,8 @@ input,select,textarea{border-radius:20px !important}
 
 <div class="ov" id="mPlaces"><div class="modal"><div class="mh"><h2>Your familiar places.</h2><button class="x" onclick="closeM()">×</button></div>
   <p class="sub" style="margin:22px 0 0">Keep your usual stops close.</p>
-  <div class="lab">⌂ Home pickup</div><input class="in" id="home" value="Adabraka, Accra">
-  <div class="lab">▤ Work destination</div><select class="in" id="work"><option>Accra Mall</option><option>Osu Oxford Street</option><option>Makola Market</option><option>Labadi Beach</option></select>
+  <div class="lab">⌂ Home pickup</div><input class="in" id="home" placeholder="e.g. Lebanon, Ashaiman">
+<div class="lab">▤ Work destination</div><input class="in" id="work" placeholder="e.g. Tema Community 1">
   <button class="btn-g find" style="margin-top:22px;justify-content:center" onclick="savePlaces()">Save places ✓</button></div></div>
 
 <div class="ov" id="mSafe"><div class="modal"><div class="mh"><h2>Every ride deserves peace of mind.</h2><button class="x" onclick="closeM()">×</button></div>
@@ -708,6 +708,21 @@ $$('.ov').forEach(o=>{o.setAttribute('role','dialog');o.setAttribute('aria-modal
 function fill(w){$('#dest').value=w==='Home'?$('#home').value:$('#work').value;destLL=null;updateQuote()}
 function pay(m){PAYM=m==='Paystack'?'paystack':'cash';$('#oCash').classList.toggle('sel',PAYM==='cash');$('#oMomo').classList.toggle('sel',PAYM==='paystack');$('#oCash .ck').textContent=PAYM==='cash'?'✓':'';$('#oMomo .ck').textContent=PAYM==='paystack'?'✓':'';$('#payLbl').textContent=PAYM==='cash'?'Cash':'MoMo / Card';$('#payNote').textContent=PAYM==='cash'?'Pay cash to your driver after your ride':'You will pay securely with Mobile Money or card when you request the ride';closeM()}
 function savePlaces(){closeM();toast('Places saved')}
+function exportRides(){
+  const rows=[...document.querySelectorAll('#tb tr')];
+  if(!rows.length){toast('No rides to export');return}
+  let csv='Journey,Date,Ride,Fare,Rating\n';
+  rows.forEach(r=>{
+    const c=[...r.querySelectorAll('td')].map(x=>'"'+x.innerText.replace(/"/g,'""').replace(/\n/g,' ')+'"');
+    if(c.length) csv+=c.join(',')+'\n';
+  });
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='trigo-rides.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Rides exported');
+}
 const rides=[];
 let flt='all';
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');flt=b.dataset.f;draw()});
