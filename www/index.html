@@ -800,9 +800,9 @@ const PRICING={
   fare: {
     // Tricycle: 1.2km/5mins = 13 even after 8%
     // (6 + 1.2*3.0 + 5*0.40) = 11.60, 11.60 * 1.08 = 12.53 -> 13
-    Tricycle: { base: 15.20, perKm: 3.37, perKmLong: 3.37, perMin: 0.43, min: 22.83 },
+    Tricycle:{base:8,perKm:2.20,perMin:0.20,min:15,speed:22},
     // Motor: flat 35 until 2.5km, then + GH₵3.10 per extra km
-    Motor: { base: 27.00, perKm: 3.10, perKmLong: 3.10, perMin: 0.50, min: 35 }
+    Motor: { base: 27.00, perKm: 3.10, perKmLong: 2.20, perMin: 0.50, min: 35 }
   }
 };
 
@@ -823,8 +823,8 @@ const calcFare=(v,km,min)=>{
   const key=String(v).toLowerCase().includes('motor')?'Motor':'Tricycle';
   const c=PRICING.fare[key];
   if(key==='Motor'){
-    if(km<=2.5) return applyDiscount(38.04);
-let f=38.04+(km-2.5)*c.perKmLong;
+    if(km<=2.5) return applyDiscount(16);
+let f=16+(km-2.5)*c.perKmLong;
     return applyDiscount(Math.round(f));
   }
   let f=c.base+(c.perKm*km)+(c.perMin*min);
