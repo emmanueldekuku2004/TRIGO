@@ -790,7 +790,7 @@ function rT(t){rtg=rtg.includes(t)?rtg.filter(x=>x!==t):[...rtg,t];rDraw()}
 /* =================== PRICING, PAYMENTS & WHATSAPP SETTINGS (edit these) =================== */
 const PAYSTACK_KEY='pk_live_1fd147b18809eed3582df8f7e59b259e2e6fd6d2'; // pk_live... (or pk_test... while testing)
 const PRICING={
-  TIER_KM: 4, // Motor starts rising from 4km
+  TIER_KM: 2.5, // Motor starts rising from 2.5km
   roundTo: 1, // was 5 - now allows 13, not forced to 15
   commission: 0.10,
   enforceWallet: true,
@@ -800,9 +800,9 @@ const PRICING={
   fare: {
     // Tricycle: 1.2km/5mins = 13 even after 8%
     // (6 + 1.2*3.0 + 5*0.40) = 11.60, 11.60 * 1.08 = 12.53 -> 13
-    Tricycle: { base: 6.00, perKm: 2.50, perKmLong: 2.50, perMin: 0.30, min: 13 },
-    // Motor: flat 35 until 4km, then + GH₵2.50 per extra km
-    Motor: { base: 35.00, perKm: 0, perKmLong: 2.50, perMin: 0, min: 35 }
+    Tricycle: { base: 15.20, perKm: 3.37, perKmLong: 3.37, perMin: 0.43, min: 22.83 },
+    // Motor: flat 35 until 2.5km, then + GH₵3.10 per extra km
+    Motor: { base: 27.00, perKm: 3.10, perKmLong: 3.10, perMin: 0.50, min: 35 }
   }
 };
 
@@ -823,8 +823,8 @@ const calcFare=(v,km,min)=>{
   const key=String(v).toLowerCase().includes('motor')?'Motor':'Tricycle';
   const c=PRICING.fare[key];
   if(key==='Motor'){
-    if(km<=4) return applyDiscount(35);
-    let f=35+(km-4)*c.perKmLong;
+    if(km<=2.5) return applyDiscount(38.04);
+let f=38.04+(km-2.5)*c.perKmLong;
     return applyDiscount(Math.round(f));
   }
   let f=c.base+(c.perKm*km)+(c.perMin*min);
