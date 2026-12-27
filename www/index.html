@@ -415,7 +415,7 @@ input,select,textarea{border-radius:20px !important}
 
     <h3 style="font-size:18px;margin-top:30px">Vehicle plate</h3>
     <div class="lab" style="margin-top:12px">Vehicle type</div>
-    <div class="tgs" id="vt" style="margin-top:0"><button class="tg on" onclick="vtSel(this,'Tricycle')">Tricycle</button><button class="tg" onclick="vtSel(this,'Motor')">Motor</button><button class="tg" onclick="vtSel(this,'Cargo')">Cargo</button></div>
+    <div class="tgs" id="vt" style="margin-top:0"><button class="tg on" onclick="vtSel(this,'Tricycle')">Tricycle</button><button class="tg" onclick="vtSel(this,'Motor')">Motor</button><button class="tg" onclick="vtSel(this,'Cargo')">Aboboya</button></div>
     <div class="lab" style="margin-top:12px">Plate number</div>
     <input class="in" id="v-plate" placeholder="e.g. GR 1234-24" style="text-transform:uppercase">
     <label class="up" style="margin-top:12px"><b>Plate photo</b><span>Tap to upload</span><input type="file" id="vPlatePhoto" accept="image/*" onchange="prev(this)"></label>
@@ -885,8 +885,8 @@ window.decodePolyline = function(encoded) {
 window.pickupMarker = null;
 window.destMarker = null;
 
-window.drawRoute = function(pickupLat, pickupLng, destLat, destLng) {
-  if (!pickupLat) return;
+window.showPin=(lat,lng,isPick)=>{if(isPick){if(window.pickupMarker)window.pickupMarker.setMap(null);window.pickupMarker=new google.maps.Marker({position:{lat:Number(lat),lng:Number(lng)},map:gmap,icon:pinIcon("#2563EB","A","PICK-UP"),title:"Pickup",zIndex:999})}else{if(window.destMarker)window.destMarker.setMap(null);window.destMarker=new google.maps.Marker({position:{lat:Number(lat),lng:Number(lng)},map:gmap,icon:pinIcon("#dc2626","B","DROP-OFF"),title:"Drop-off",zIndex:999})}gmap.panTo({lat:Number(lat),lng:Number(lng)})};
+window.drawRoute = function(pickupLat, pickupLng, destLat, destLng) {  if (!pickupLat) return;
   if (!pickupLng) return;
   if (!destLat) return;
   if (!destLng) return;
@@ -1328,9 +1328,9 @@ async function chooseSugg(it){const forPick=suggFor==='pick';hideSugg();sSeq++;c
     try{const j=await gapi('https://places.googleapis.com/v1/places/'+encodeURIComponent(it.id)+'?languageCode=en&sessionToken='+encodeURIComponent(sTok),{mask:'location,displayName,formattedAddress'});
       if(j.location)ll={lat:j.location.latitude,lng:j.location.longitude}}catch(e){searchWarn(e)}
     sTok=newToken()}
-  if(forPick){if(ll){pickupLat=ll.lat;pickupLng=ll.lng}await doQuote();return}
-  destLL=ll?{lat:ll.lat,lng:ll.lng,text:label}:null;
-  await doQuote();if(QUOTE&&QUOTE.dest===label)saveRecent({main:it.main,sub:it.sub,label,ll:QUOTE.ll})}
+  if(forPick){if(ll){pickupLat=ll.lat;pickupLng=ll.lng;if(window.showPin)window.showPin(ll.lat,ll.lng,true)}await doQuote();return}
+destLL=ll?{lat:ll.lat,lng:ll.lng,text:label}:null;if(ll&&window.showPin)window.showPin(ll.lat,ll.lng,false);
+await doQuote();if(QUOTE&&QUOTE.dest===label)saveRecent({main:it.main,sub:it.sub,label,ll:QUOTE.ll})}
 function initPlaces(){const bind=(i,b,what)=>{if(!i||!b)return;
   const showRecent=()=>{suggFor=what;sItems=recents().map(r=>Object.assign({recent:true},r));drawSugg('')};
   i.addEventListener('input',()=>{suggFor=what;clearTimeout(sT);const q=i.value.trim();
