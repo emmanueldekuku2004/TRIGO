@@ -321,7 +321,7 @@ input,select,textarea{border-radius:20px !important}
 
   <div class="card">
     <h2>Book your next ride <span class="pill">&bull; Active</span></h2>
-    <div class="field"><span class="pin ring"></span><small>Pickup location</small><input id="pick" placeholder="Locating you…" autocomplete="off"></div>
+    <div class="field"><span class="pin ring"></span><small>Pickup location</small><input id="pick" placeholder="Locating you…" autocomplete="off"></div><div id="suggPick" class="sugg" role="listbox" hidden></div>
     <div class="field">
   <svg class="pin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7a9a6a" stroke-width="1.8">
     <path d="M12 21s7-6 7-12a7 7 0 10-14 0c0 6 7 12 7 12z"/>
@@ -1077,8 +1077,7 @@ async function findRide(){if(!cur){needAuth('Log in or sign up to book your ride
     if(!QUOTE||QUOTE.dest!==dest)await doQuote();
     const q=QUOTE;if(!q||q.dest!==dest)return toast('We could not work out your fare. Check the destination and try again.');
 const v=$('#r3').classList.contains('sel')?'Cargo':$('#r1').classList.contains('sel')?'Tricycle':'Motor',fare=q.fares[v];    if(PAYM==='paystack'){try{payRef=await payOnline(fare,{type:'ride',riderId:cur.id,vehicle:v,dest})}catch(e){return toast(e.message||'Payment was not completed')}}
-    await db.collection('rides').add({riderId:cur.id,riderName:cur.name,riderPhone:cur.phone,pickup:{lat:me.lat,lng:me.lng,text:$('#pick').value.trim()||'My location'},dest,destLat:q.ll.lat,destLng:q.ll.lng,distanceKm:Math.round(q.km*10)/10,durationMin:Math.round(q.min),vehicle:v,fare,cargoWhat:v==='Cargo'?$('#cargoWhat').value.trim():'',cargoSize:v==='Cargo'?cargoSize:'',cargoHelp:v==='Cargo'&&$('#cargoHelp').checked,cargoPhoto:v==='Cargo'&&$('#cargoImg').src.startsWith('data:')?$('#cargoImg').src:'', payMethod:PAYM,paid:PAYM==='paystack',payRef,status:'requested',driverId:null,createdAt:TS()});
-    $('#bLoad').style.display='';$('#bDone').style.display='none';$('#bT').textContent='Requesting your ride…';$('#bS').textContent='Looking for a driver near you';openM('mBook')
+    await db.collection('rides').add({riderId:cur.id,riderName:cur.name,riderPhone:cur.phone,pickup:{lat:(q.from?q.from.lat:me.lat),lng:(q.from?q.from.lng:me.lng),text:q.pickText||$('#pick').value.trim()||'My location'},dest,destLat:q.ll.lat,destLng:q.ll.lng,distanceKm:Math.round(q.km*10)/10,durationMin:Math.round(q.min),vehicle:v,fare,cargoWhat:v==='Cargo'?$('#cargoWhat').value.trim():'',cargoSize:v==='Cargo'?cargoSize:'',cargoHelp:v==='Cargo'&&$('#cargoHelp').checked,cargoPhoto:v==='Cargo'&&$('#cargoImg').src.startsWith('data:')?$('#cargoImg').src:'', payMethod:PAYM,paid:PAYM==='paystack',payRef,status:'requested',driverId:null,createdAt:TS()});    $('#bLoad').style.display='';$('#bDone').style.display='none';$('#bT').textContent='Requesting your ride…';$('#bS').textContent='Looking for a driver near you';openM('mBook')
   }catch(e){toast(payRef?'Your payment went through (ref '+payRef+') but the request failed. Contact TRIGO support.':'Could not send your request. '+fbMsg(e))}
   finally{booking=false}}
 function cancelBook(){if(ride&&['requested','accepted'].includes(ride.status))db.collection('rides').doc(ride.id).update(Object.assign({status:'cancelled'},ride.paid?{refundDue:true}:{})).then(()=>toast('Request cancelled')).catch(()=>toast('Could not cancel. Try again.'));closeM()}
@@ -1286,61 +1285,71 @@ function updateQuote(){clearTimeout(qT);qT=setTimeout(doQuote,450)}
 async function doQuote(){clearTimeout(qT);const d=$('#dest').value.trim(),seq=++qSeq;
   if(!d){QUOTE=null;showQuote();return null}
   if(!me){QUOTE=null;showQuote('Turn on location to see your fare');return null}
-  $('#fareInfo').textContent='Calculating your fare…';
+  if($('#fareInfo'))$('#fareInfo').textContent='Calculating your fare…';
   // FIX: use typed pickup if there is one, otherwise use GPS
 let fromLL=me;if(window.pickupLat&&window.pickupLng){fromLL={lat:window.pickupLat,lng:window.pickupLng};}  let r=null;try{r=await getRoute(fromLL,d,destLL&&destLL.text===d?destLL:null)}catch(e){console.warn(e)}
   
 if(seq!==qSeq)return QUOTE;
   if(!r||!isFinite(r.km)){QUOTE=null;showQuote('We could not find that place. Check the destination.');return null}
   const km=Math.max(0.1,r.km),min=Math.max(1,r.min);
-  if (r && r.ll && me) window.drawRoute(me.lat, me.lng, r.ll.lat, r.ll.lng);
-  QUOTE={dest:d,km,min,approx:r.approx,ll:r.ll,fares:{Tricycle:calcFare('Tricycle',km,min),Motor:calcFare('Motor',km,min),Cargo:calcFare('Aboboya',km,min)}};  showQuote();return QUOTE}
-function showQuote(msg){const q=QUOTE;$('#pr1').textContent=q?fmt(q.fares.Tricycle):'Add destination';$('#pr2').textContent=q?fmt(q.fares.Motor):'Add destination';$('#pr3').textContent=q?fmt(q.fares.Cargo):'Add destination';
-  $('#fareInfo').textContent=q?q.km.toFixed(1)+' km · about '+Math.round(q.min)+' min'+(q.approx?' (estimate)':''):(msg||'Enter a destination to see your fare')}
+if (r && r.ll && fromLL) window.drawRoute(fromLL.lat, fromLL.lng, r.ll.lat, r.ll.lng);  QUOTE={dest:d,km,min,approx:r.approx,ll:r.ll,from:fromLL,pickText:$('#pick').value.trim(),fares:{Tricycle:calcFare('Tricycle',km,min),Motor:calcFare('Motor',km,min),Cargo:calcFare('Aboboya',km,min)}};  showQuote();return QUOTE}function showQuote(msg){const q=QUOTE;$('#pr1').textContent=q?fmt(q.fares.Tricycle):'Add destination';$('#pr2').textContent=q?fmt(q.fares.Motor):'Add destination';$('#pr3').textContent=q?fmt(q.fares.Cargo):'Add destination';
+  if($('#fareInfo'))$('#fareInfo').textContent=q?q.km.toFixed(1)+' km · about '+Math.round(q.min)+' min'+(q.approx?' (estimate)':''):(msg||'Enter a destination to see your fare')}
 function updateEta(){[['Tricycle','eta1'],['Motor','eta2'],['Cargo','eta3']].forEach(([v,id])=>{const e=document.getElementById(id);if(!e)return;
   if(!me){e.textContent='Locating you…';return}
   let best=null;Object.values(DRV).forEach(d=>{if(d.vehicle!==v)return;const km=distKm(me,d);if(best===null||km<best)best=km});
   e.textContent=best===null?'None nearby':Math.max(1,Math.round(best*PRICING.roadFactor/PRICING.speed[v]*60))+' min away'})}
 
 /* ---- destination search box: live suggestions (Places Autocomplete, new API) ---- */
-let sTok=newToken(),sSeq=0,sItems=[],sIdx=-1,sT=null,sFail=false;
+let sTok=newToken(),sSeq=0,sItems=[],sIdx=-1,sT=null,sFail=false,suggFor='dest';
 const recents=()=>{try{return JSON.parse(localStorage.getItem('trigo_recent')||'[]').slice(0,5)}catch(e){return[]}};
 function saveRecent(it){try{const a=recents().filter(x=>x.label!==it.label);a.unshift(it);localStorage.setItem('trigo_recent',JSON.stringify(a.slice(0,5)))}catch(e){}}
-function drawSugg(q){const b=$('#sugg');if(!b)return;
+function drawSugg(q){const b=$(suggFor==='pick'?'#suggPick':'#sugg');if(!b)return;
   const rows=sItems.map((it,i)=>`<button type="button" role="option" data-i="${i}" class="${i===sIdx?'on':''}"><span class="si">${it.recent?'🕘':'📍'}</span><span><b>${X(it.main)}</b>${it.sub?`<small>${X(it.sub)}</small>`:''}</span></button>`);
   if(q&&q.length>=2&&(!sItems.length||sFail))rows.push(`<button type="button" role="option" data-free="1"><span class="si">🔎</span><span><b>Search “${X(q)}”</b><small>${sFail?'Suggestions are unavailable, search anyway':'Use exactly what you typed'}</small></span></button>`);
   if(!rows.length){b.hidden=true;b.innerHTML='';return}
   b.innerHTML=(sItems.length&&sItems[0].recent&&!q?'<div class="lbl">Recent</div>':'')+rows.join('');b.hidden=false}
-const hideSugg=()=>{const b=$('#sugg');if(b){b.hidden=true;b.innerHTML=''}sIdx=-1};
+const hideSugg=()=>{['#sugg','#suggPick'].forEach(s=>{const b=$(s);if(b){b.hidden=true;b.innerHTML=''}});sIdx=-1};
 async function suggest(q){const seq=++sSeq;let items=[];sFail=false;
   try{const j=await gapi('https://places.googleapis.com/v1/places:autocomplete',{method:'POST',body:Object.assign({input:q,languageCode:'en',includedRegionCodes:['gh'],sessionToken:sTok},biasBody())});
     items=(j.suggestions||[]).filter(s=>s.placePrediction).slice(0,6).map(s=>{const p=s.placePrediction,f=p.structuredFormat||{};return{id:p.placeId,main:(f.mainText&&f.mainText.text)||(p.text&&p.text.text)||'',sub:(f.secondaryText&&f.secondaryText.text)||''}})}
   catch(e){sFail=true;searchWarn(e)}
-  if(seq!==sSeq||$('#dest').value.trim()!==q)return;sItems=items;sIdx=-1;drawSugg(q)}
-async function chooseSugg(it){hideSugg();sSeq++;const inp=$('#dest');
-  if(!it||it.free){destLL=null;await doQuote();return}
+  if(seq!==sSeq||$(suggFor==='pick'?'#pick':'#dest').value.trim()!==q)return;sItems=items;sIdx=-1;drawSugg(q)}
+async function chooseSugg(it){const forPick=suggFor==='pick';hideSugg();sSeq++;const inp=$(forPick?'#pick':'#dest');
+  if(!it||it.free){
+    if(forPick){const q=inp.value.trim();if(!q)return;
+      try{const j=await gapi('https://places.googleapis.com/v1/places:searchText',{method:'POST',mask:'places.location,places.displayName',body:{textQuery:q+', Ghana',languageCode:'en',regionCode:'gh',maxResultCount:1}});
+        const p=j.places&&j.places[0];if(p&&p.location){pickupLat=p.location.latitude;pickupLng=p.location.longitude;inp.value=(p.displayName&&p.displayName.text)||q;inp.blur();await doQuote();return}}catch(e){searchWarn(e)}
+      if($('#fareInfo'))$('#fareInfo').textContent='Could not find that pickup place, pick from the list';return}
+    destLL=null;await doQuote();return}
   const label=(it.main+(it.sub?', '+it.sub.split(',')[0].trim():'')).trim();inp.value=label;inp.blur();
-  if(it.ll){destLL={lat:it.ll.lat,lng:it.ll.lng,text:label}}
-  else{$('#fareInfo').textContent='Calculating your fare…';destLL=null;
+  let ll=null;
+  if(it.ll)ll={lat:it.ll.lat,lng:it.ll.lng};
+  else{if($('#fareInfo'))$('#fareInfo').textContent='Calculating your fare…';
     try{const j=await gapi('https://places.googleapis.com/v1/places/'+encodeURIComponent(it.id)+'?languageCode=en&sessionToken='+encodeURIComponent(sTok),{mask:'location,displayName,formattedAddress'});
-      if(j.location)destLL={lat:j.location.latitude,lng:j.location.longitude,text:label}}catch(e){searchWarn(e)}
+      if(j.location)ll={lat:j.location.latitude,lng:j.location.longitude}}catch(e){searchWarn(e)}
     sTok=newToken()}
+  if(forPick){if(ll){pickupLat=ll.lat;pickupLng=ll.lng}await doQuote();return}
+  destLL=ll?{lat:ll.lat,lng:ll.lng,text:label}:null;
   await doQuote();if(QUOTE&&QUOTE.dest===label)saveRecent({main:it.main,sub:it.sub,label,ll:QUOTE.ll})}
-function initPlaces(){const i=$('#dest'),b=$('#sugg');if(!i||!b)return;
-  const showRecent=()=>{sItems=recents().map(r=>Object.assign({recent:true},r));drawSugg('')};
-  i.addEventListener('input',()=>{destLL=null;clearTimeout(sT);clearTimeout(qT);const q=i.value.trim();
-    if(!q){QUOTE=null;showQuote();showRecent();return}
-    QUOTE=null;showQuote('Pick a place from the list to see your fare');sT=setTimeout(()=>suggest(q),250)});
-  i.addEventListener('focus',()=>{if(!i.value.trim())showRecent()});
+function initPlaces(){const bind=(i,b,what)=>{if(!i||!b)return;
+  const showRecent=()=>{suggFor=what;sItems=recents().map(r=>Object.assign({recent:true},r));drawSugg('')};
+  i.addEventListener('input',()=>{suggFor=what;clearTimeout(sT);const q=i.value.trim();
+    if(what==='dest'){destLL=null;clearTimeout(qT);
+      if(!q){QUOTE=null;showQuote();showRecent();return}
+      QUOTE=null;showQuote('Pick a place from the list to see your fare')}
+    else if(!q){hideSugg();return}
+    sT=setTimeout(()=>suggest(q),250)});
+  i.addEventListener('focus',()=>{suggFor=what;if(what==='pick')i.select();if(!i.value.trim())showRecent()});
   i.addEventListener('blur',()=>setTimeout(hideSugg,250));
   i.addEventListener('keydown',e=>{const n=b.querySelectorAll('button');
     if(e.key==='ArrowDown'&&n.length){e.preventDefault();sIdx=Math.min(n.length-1,sIdx+1)}
     else if(e.key==='ArrowUp'&&n.length){e.preventDefault();sIdx=Math.max(0,sIdx-1)}
     else if(e.key==='Escape'){hideSugg();return}
-    else if(e.key==='Enter'){e.preventDefault();const t=n[sIdx];if(t)t.click();else{hideSugg();sSeq++;doQuote()}return}
+    else if(e.key==='Enter'){e.preventDefault();const t=n[sIdx];if(t)t.click();else chooseSugg(null);return}
     else return;n.forEach((x,k)=>x.classList.toggle('on',k===sIdx));if(n[sIdx])n[sIdx].scrollIntoView({block:'nearest'})});
   b.addEventListener('pointerdown',e=>e.preventDefault());
-  b.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.free)chooseSugg(null);else chooseSugg(sItems[+t.dataset.i])})}
+  b.addEventListener('click',e=>{suggFor=what;const t=e.target.closest('button');if(!t)return;if(t.dataset.free)chooseSugg(null);else chooseSugg(sItems[+t.dataset.i])})};
+  bind($('#dest'),$('#sugg'),'dest');bind($('#pick'),$('#suggPick'),'pick')}
 
  function pinIcon(color, letter, word){
   word = word || "";
