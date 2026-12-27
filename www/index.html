@@ -335,13 +335,24 @@ input,select,textarea{border-radius:20px !important}
     <div class="chips">
       <button onclick="fill('Home')">⌂ Home</button><button onclick="fill('Work')">▤ Work</button><button onclick="openM('mPlaces')">+ Add place</button>
     </div>
+    <div style="display:flex;width:fit-content;margin:12px auto 0 0;background:#eef3ee;border-radius:999px;padding:3px;">
+<button id="tabRide" onclick="setServiceMode('ride')" style="padding:6px 16px;border-radius:999px;border:0;font-weight:800;font-size:13px;background:#17613a;color:#fff;">🛺 Ride</button>
+<button id="tabCargo" onclick="setServiceMode('Aboboya')" style="padding:6px 16px;border-radius:999px;border:0;font-weight:800;font-size:13px;background:transparent;color:#17613a;"><img src="aboboya.png" width="30" height="21" style="object-fit:contain;vertical-align:middle;mix-blend-mode:multiply">  Aboboya</button>
+</div>
     <div class="row" style="margin-top:34px"><h3>Choose your ride</h3><span>Made for your journey</span></div>
     <button class="ride sel" id="r1" onclick="selRide(1)" style="display:flex;align-items:center;gap:10px;overflow:hidden;box-sizing:border-box"><img data-tri class="ph" alt="" style="width:64px;height:44px;flex-shrink:0;object-fit:contain"><div style="flex:1;min-width:0"><div class="n">TRIGO Tricycle</div><div class="m"><span id="eta1">Checking drivers…</span> &bull; ☺ 3</div></div><div class="r2" style="flex-shrink:0;text-align:right;white-space:nowrap"><div class="p" id="pr1">Add destination</div><div class="rad" style="margin-top:14px"></div></div></button>
     <button class="ride" id="r2" onclick="selRide(2)" style="display:flex;align-items:center;gap:10px;overflow:hidden;box-sizing:border-box"><svg viewBox="0 0 100 70" width="64" height="44" style="flex-shrink:0;object-fit:contain"><use href="#mot"/></svg><div style="flex:1;min-width:0"><div class="n">TRIGO Motor</div><div class="m"><span id="eta2">Checking drivers…</span> &bull; ☺ 1</div></div><div class="r2" style="flex-shrink:0;text-align:right;white-space:nowrap"><div class="p" id="pr2">Add destination</div><div class="rad" style="margin-top:14px"></div></div></button>
-    <div class="pay"><button onclick="openM('mWallet')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg><span id="payLbl">Cash</span> ⇅</button><span id="fareInfo">Enter a destination to see your fare</span></div>
-    <button class="btn-g find" onclick="findRide()">Find a ride <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
-    <div class="note" id="payNote">Pay cash to your driver after your ride</div>
-  </div>
+<button class="ride" id="r3" onclick="selRide(3)" style="display:none!important;align-items:center;gap:10px"><img src="aboboya.png" width="110" height="76" style="object-fit:contain;mix-blend-mode:multiply"><div style="flex:1"><div class="n">TRIGO Cargo</div><div class="m"><span id="eta3">Checking drivers…</span> • Cargo</div></div><div class="r2"><div class="p" id="pr3">Add destination</div><div class="rad"></div></div></button>  </div>
+<div id="cargoBox" style="display:none;background:#fff;border:1px solid #e5e5e5;border-radius:16px;padding:14px;margin:10px 0">
+<div style="font-weight:700;margin-bottom:8px">What are you moving?</div>
+<input id="cargoWhat" placeholder="e.g. 1 fridge and 2 boxes" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;box-sizing:border-box">
+<label style="display:block;margin-top:10px;padding:12px;border:1px dashed #17613a;border-radius:10px;text-align:center;color:#17613a;font-weight:600">📷 Add photo of items<input id="cargoPhoto" type="file" accept="image/*" capture="environment" style="display:none" onchange="cargoPreview(this)"></label>
+<img id="cargoImg" style="display:none;width:100%;height:160px;object-fit:cover;border-radius:10px;margin-top:10px">
+<div style="font-weight:700;margin:12px 0 8px">Load size</div>
+<div style="display:flex;gap:8px"><button type="button" class="cargoSize" onclick="selCargoSize(this,'Small')" style="flex:1;padding:10px;border-radius:10px;border:1px solid #ddd;background:#fff">Small</button><button type="button" class="cargoSize" onclick="selCargoSize(this,'Medium')" style="flex:1;padding:10px;border-radius:10px;border:1px solid #ddd;background:#fff">Medium</button><button type="button" class="cargoSize" onclick="selCargoSize(this,'Large')" style="flex:1;padding:10px;border-radius:10px;border:1px solid #ddd;background:#fff">Large</button></div>
+<label style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-weight:600">Need help loading?<input id="cargoHelp" type="checkbox" style="width:22px;height:22px"></label>
+</div>
+<button class="btn-g" style="width:100%;margin-top:14px" onclick="findRide()">Find a ride</button>
 
   <div class="map"><div id="map"></div><button onclick="goToMyLocation()" style="position:absolute;right:12px;bottom:50px;z-index:10;background:#fff;border:none;border-radius:50%;width:48px;height:48px;font-size:22px;box-shadow:0 2px 8px rgba(0,0,0,0.3);cursor:pointer;">📍</button><button onclick="goToMyLocation()" style="position:absolute;right:12px;bottom:50px;z-index:10;background:#fff;border:none;border-radius:50%;width:48px;height:48px;font-size:22px;box-shadow:0 2px 8px rgba(0,0,0,0.3);cursor:pointer;">📍</button><button onclick="goToMyLocation()" style="position:absolute;right:12px;bottom:50px;z-index:10;background:#fff;border:none;border-radius:50%;width:48px;height:48px;font-size:22px;box-shadow:0 2px 8px rgba(0,0,0,0.3);cursor:pointer;">📍</button><button onclick="goToMyLocation()" style="position:absolute;right:12px;bottom:50px;z-index:10;background:#fff;border:none;border-radius:50%;width:48px;height:48px;font-size:22px;box-shadow:0 2px 8px rgba(0,0,0,0.3);cursor:pointer;">📍</button><button onclick="goToMyLocation()" style="position:absolute;right:12px;bottom:50px;z-index:10;background:#fff;border:none;border-radius:50%;width:48px;height:48px;font-size:22px;box-shadow:0 2px 8px rgba(0,0,0,0.3);cursor:pointer;">📍</button><div class="tag"><span class="dot"></span>Rides around you <s id="nearN">none online</s></div><div class="mfoot"><span id="mAddr">➤ &nbsp;Locating you…</span><span>Live map</span></div></div>
 
@@ -404,7 +415,7 @@ input,select,textarea{border-radius:20px !important}
 
     <h3 style="font-size:18px;margin-top:30px">Vehicle plate</h3>
     <div class="lab" style="margin-top:12px">Vehicle type</div>
-    <div class="tgs" id="vt" style="margin-top:0"><button class="tg on" onclick="vtSel(this,'Tricycle')">Tricycle</button><button class="tg" onclick="vtSel(this,'Motor')">Motor</button></div>
+    <div class="tgs" id="vt" style="margin-top:0"><button class="tg on" onclick="vtSel(this,'Tricycle')">Tricycle</button><button class="tg" onclick="vtSel(this,'Motor')">Motor</button><button class="tg" onclick="vtSel(this,'Cargo')">Cargo</button></div>
     <div class="lab" style="margin-top:12px">Plate number</div>
     <input class="in" id="v-plate" placeholder="e.g. GR 1234-24" style="text-transform:uppercase">
     <label class="up" style="margin-top:12px"><b>Plate photo</b><span>Tap to upload</span><input type="file" id="vPlatePhoto" accept="image/*" onchange="prev(this)"></label>
@@ -700,11 +711,10 @@ function openM(id){$$('.ov').forEach(o=>o.classList.remove('on'));$('#'+id).clas
 function closeM(){$$('.ov').forEach(o=>o.classList.remove('on'));lock()}
 $$('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeM()}));
 let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2400)}
-function selRide(n){$('#r1').classList.toggle('sel',n===1);$('#r2').classList.toggle('sel',n===2)}
-let bt;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();drawer(0)}});
-addEventListener('scroll',()=>{$('header').style.boxShadow=scrollY>4?'0 2px 14px #1f3a2c14':''},{passive:true});
-$$('.ov').forEach(o=>{o.setAttribute('role','dialog');o.setAttribute('aria-modal','true')});
+function selRide(n){$('#r1').classList.toggle('sel',n==1);$('#r2').classList.toggle('sel',n==2);$('#r3').classList.toggle('sel',n==3);$('#cargoBox').style.display=n===3?'block':'none'}let bt;let serviceMode='ride';
+let cargoSize='';function selCargoSize(b,s){cargoSize=s;$$('.cargoSize').forEach(x=>{x.style.background='#fff';x.style.color='#000'});b.style.background='#17613a';b.style.color='#fff'}function cargoPreview(i){if(i.files&&i.files[0]){const r=new FileReader();r.onload=e=>{const im=$('#cargoImg');im.src=e.target.result;im.style.display='block'};r.readAsDataURL(i.files[0])}}
+function cargoPreview(i){if(!i.files||!i.files[0])return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,800/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);const im=$('#cargoImg');im.src=c.toDataURL('image/jpeg',.7);im.style.display='block'};img.src=URL.createObjectURL(i.files[0])}
+function setServiceMode(m){serviceMode=m;$('#r1').style.setProperty('display',m==='ride'?'flex':'none','important');$('#r2').style.setProperty('display',m==='ride'?'flex':'none','important');$('#r3').style.setProperty('display',m==='Aboboya'?'flex':'none','important');$('#tabRide').style.background=m==='ride'?'#17613a':'transparent';$('#tabRide').style.color=m==='ride'?'#fff':'#17613a';$('#tabCargo').style.background=m==='Aboboya'?'#17613a':'transparent';$('#tabCargo').style.color=m==='Aboboya'?'#fff':'#17613a';selRide(m==='Aboboya'?3:1)}$$('.ov').forEach(o=>{o.setAttribute('role','dialog');o.setAttribute('aria-modal','true')});
 function fill(w){$('#dest').value=w==='Home'?$('#home').value:$('#work').value;destLL=null;updateQuote()}
 function pay(m){PAYM=m==='Paystack'?'paystack':'cash';$('#oCash').classList.toggle('sel',PAYM==='cash');$('#oMomo').classList.toggle('sel',PAYM==='paystack');$('#oCash .ck').textContent=PAYM==='cash'?'✓':'';$('#oMomo .ck').textContent=PAYM==='paystack'?'✓':'';$('#payLbl').textContent=PAYM==='cash'?'Cash':'MoMo / Card';$('#payNote').textContent=PAYM==='cash'?'Pay cash to your driver after your ride':'You will pay securely with Mobile Money or card when you request the ride';closeM()}
 function savePlaces(){closeM();toast('Places saved')}
@@ -796,13 +806,14 @@ const PRICING={
   enforceWallet: true,
   minTopup: 5, minPayout: 10,
   roadFactor: 1.15,
-  speed: {Tricycle: 22, Motor: 28},
+  speed: {Tricycle: 22, Motor: 28, Cargo: 18},
   fare: {
     // Tricycle: 1.2km/5mins = 13 even after 8%
     // (6 + 1.2*3.0 + 5*0.40) = 11.60, 11.60 * 1.08 = 12.53 -> 13
     Tricycle:{base:8,perKm:2.20,perMin:0.20,min:21,speed:22},
     // Motor: flat 35 until 2.5km, then + GH₵3.10 per extra km
-    Motor: { base: 38, perKm: 1.20, perKmLong: 2.60, perMin: 0, min: 38 }
+    Motor: { base: 38, perKm: 1.20, perKmLong: 2.60, perMin: 0, min: 38 },
+    Aboboya: { base: 40, perKm: 6.00, perMin: 1.00, min: 80, speed: 20 }
   }
 };
 
@@ -820,7 +831,7 @@ const WA={support:'233509107179',verify:'233509107179'};  // WhatsApp numbers: c
 const pct=()=>Math.round(PRICING.commission*100);
 
 const calcFare=(v,km,min)=>{
-  const key=String(v).toLowerCase().includes('motor')?'Motor':'Tricycle';
+  const key=String(v).toLowerCase().includes('aboboya')?'Aboboya':String(v).toLowerCase().includes('motor')?'Motor':'Tricycle';
   const c=PRICING.fare[key];
   if(key==='Motor'){
      if(km<=8) return applyDiscount(38);
@@ -829,6 +840,7 @@ let f=38+(km-8)*c.perKmLong;
   }
   let f=c.base+(c.perKm*km)+(c.perMin*min);
   f=f*1.08;
+  if(key==='Aboboya'){if(cargoSize==='Medium')f*=1.25;if(cargoSize==='Large')f*=1.5;const h=document.getElementById('cargoHelp');if(h&&h.checked)f+=10;}
   return applyDiscount(Math.max(Math.round(f),c.min));
 };
 
@@ -1064,9 +1076,8 @@ async function findRide(){if(!cur){needAuth('Log in or sign up to book your ride
   try{
     if(!QUOTE||QUOTE.dest!==dest)await doQuote();
     const q=QUOTE;if(!q||q.dest!==dest)return toast('We could not work out your fare. Check the destination and try again.');
-    const v=$('#r1').classList.contains('sel')?'Tricycle':'Motor',fare=q.fares[v];
-    if(PAYM==='paystack'){try{payRef=await payOnline(fare,{type:'ride',riderId:cur.id,vehicle:v,dest})}catch(e){return toast(e.message||'Payment was not completed')}}
-    await db.collection('rides').add({riderId:cur.id,riderName:cur.name,riderPhone:cur.phone,pickup:{lat:me.lat,lng:me.lng,text:$('#pick').value.trim()||'My location'},dest,destLat:q.ll.lat,destLng:q.ll.lng,distanceKm:Math.round(q.km*10)/10,durationMin:Math.round(q.min),vehicle:v,fare,payMethod:PAYM,paid:PAYM==='paystack',payRef,status:'requested',driverId:null,createdAt:TS()});
+const v=$('#r3').classList.contains('sel')?'Cargo':$('#r1').classList.contains('sel')?'Tricycle':'Motor',fare=q.fares[v];    if(PAYM==='paystack'){try{payRef=await payOnline(fare,{type:'ride',riderId:cur.id,vehicle:v,dest})}catch(e){return toast(e.message||'Payment was not completed')}}
+    await db.collection('rides').add({riderId:cur.id,riderName:cur.name,riderPhone:cur.phone,pickup:{lat:me.lat,lng:me.lng,text:$('#pick').value.trim()||'My location'},dest,destLat:q.ll.lat,destLng:q.ll.lng,distanceKm:Math.round(q.km*10)/10,durationMin:Math.round(q.min),vehicle:v,fare,cargoWhat:v==='Cargo'?$('#cargoWhat').value.trim():'',cargoSize:v==='Cargo'?cargoSize:'',cargoHelp:v==='Cargo'&&$('#cargoHelp').checked,cargoPhoto:v==='Cargo'&&$('#cargoImg').src.startsWith('data:')?$('#cargoImg').src:'', payMethod:PAYM,paid:PAYM==='paystack',payRef,status:'requested',driverId:null,createdAt:TS()});
     $('#bLoad').style.display='';$('#bDone').style.display='none';$('#bT').textContent='Requesting your ride…';$('#bS').textContent='Looking for a driver near you';openM('mBook')
   }catch(e){toast(payRef?'Your payment went through (ref '+payRef+') but the request failed. Contact TRIGO support.':'Could not send your request. '+fbMsg(e))}
   finally{booking=false}}
@@ -1078,13 +1089,14 @@ async function goOnline(){if(!cur||cur.role!=='driver')return;if(!cur.verify||cu
  if(dOn){if(!me)toast('Waiting for your location…');pushDrv(true);subReq()}else{try{await db.collection('drivers').doc(cur.id).set({online:false},{merge:true})}catch(e){}if(unsub.req){unsub.req();unsub.req=null}$('#dReq').innerHTML='<p class="sub" style="font-size:13px;margin:10px 0 0">Go online to see requests.</p>'}}
 function subReq(){if(unsub.req)return;unsub.req=db.collection('rides').where('status','==','requested').where('vehicle','==',cur.verify.vehicle).onSnapshot(s=>{const a=[];s.forEach(d=>a.push(Object.assign({id:d.id},d.data())));renderReq(dRide?[]:a)},dbErr)}
 function renderReq(a){a=a.filter(r=>r.createdAt&&Date.now()-r.createdAt.toMillis()<9e5);REQ=a;$('#dReq').innerHTML=a.map(r=>{let km='';if(me&&window.google&&r.pickup)km=' · '+distKm(me,r.pickup).toFixed(1)+' km away';
-  return `<div class="rr" style="align-items:flex-start"><div><div class="a">${X(r.pickup&&r.pickup.text)} → ${X(r.dest)}</div><div class="b">${X(r.vehicle)} · <b>${fmt(r.fare)}</b> · ${r.paid?'paid online':'cash'}${r.distanceKm?' · '+r.distanceKm+' km trip':''}${km}</div></div><button class="btn-g" style="margin-left:auto;padding:10px 16px" onclick="acceptRide('${r.id}')">Accept</button></div>`}).join('')||'<p class="sub" style="font-size:13px;margin:10px 0 0">No requests right now. They appear here instantly.</p>'}
-async function acceptRide(id){if(dRide)return toast('Finish your current trip first');
+  return `<div class="rr" style="align-items:flex-start"><div><div class="a">${X(r.pickup&&r.pickup.text)} → ${X(r.dest)}</div>${cargoHtml(r)}<div class="b">${X(r.vehicle)} · <b>${fmt(r.fare)}</b> · ${r.paid?'paid online':'cash'}${r.distanceKm?' · '+r.distanceKm+' km trip':''}${km}</div></div><button class="btn-g" style="margin-left:auto;padding:10px 16px" onclick="acceptRide('${r.id}')">Accept</button></div>`}).join('')||'<p class="sub" style="font-size:13px;margin:10px 0 0">No requests right now. They appear here instantly.</p>'}
+function cargoHtml(r){if(!r||r.vehicle!=='Cargo')return'';return '<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px;margin-top:8px;font-size:14px">📦 <b>'+X(r.cargoWhat||'Cargo')+'</b>'+(r.cargoSize?' · '+X(r.cargoSize)+' load':'')+(r.cargoHelp?'<br>🙋 Help loading needed':'')+(r.cargoPhoto?'<img src="'+r.cargoPhoto+'" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-top:8px">':'')+'</div>'} async function acceptRide(id){if(dRide)return toast('Finish your current trip first');
+
   const q=REQ.find(x=>x.id===id);
   if(PRICING.enforceWallet&&q&&!q.paid){const need=Math.round(q.fare*PRICING.commission*100)/100;if(walBal()<need){toast('Top up your wallet to accept cash rides. You need at least '+fmt(need)+'.');openTopup();return}}
   try{await db.runTransaction(async tx=>{const ref=db.collection('rides').doc(id),s=await tx.get(ref);if(!s.exists||s.data().status!=='requested')throw Error('gone');tx.update(ref,{status:'accepted',driverId:cur.id,driverName:cur.name,driverPhone:cur.phone,plate:cur.verify.plate})});toast('Ride accepted')}catch(e){toast('That ride is no longer available')}}
 function renderDTrip(){const c=$('#dTrip');if(!dRide){c.style.display='none';if(dOn&&unsub.req)$('#dReq').innerHTML='<p class="sub" style="font-size:13px;margin:10px 0 0">No requests right now. They appear here instantly.</p>';return}c.style.display='block';$('#dReq').innerHTML='';
- c.innerHTML=`<h2 style="font-size:20px">${dRide.status==='accepted'?'Pick up your passenger':'Trip in progress'}</h2><div class="rr" style="border:0"><div><div class="a">${X(dRide.riderName)}</div><div class="b">${X(dRide.pickup.text)} → ${X(dRide.dest)}</div></div><div class="c">${fmt(dRide.fare)}<div>${dRide.paid?'Paid online':'Collect cash'}</div></div></div><div class="g2"><a class="btn-w" style="justify-content:center;text-decoration:none" href="tel:+${X(dRide.riderPhone)}">📞 Call</a><button class="btn-w" style="justify-content:center" onclick="nav('chat')">✉ Message</button></div><div class="g2" style="margin-top:10px"><a class="btn-w" style="justify-content:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${dRide.pickup.lat},${dRide.pickup.lng}">🧭 Navigate</a>${dRide.status==='accepted'?'<button class="btn-g" style="justify-content:center" onclick="dSet(\'ongoing\')">Start trip</button>':'<button class="btn-g" style="justify-content:center" onclick="dSet(\'completed\')">Complete trip</button>'}</div>`}
+ c.innerHTML=`<h2 style="font-size:20px">${dRide.status==='accepted'?'Pick up your passenger':'Trip in progress'}</h2>${cargoHtml(dRide)}${cargoHtml(dRide)}${cargoHtml(dRide)}${cargoHtml(dRide)}<div class="rr" style="border:0"><div><div class="a">${X(dRide.riderName)}</div><div class="b">${X(dRide.pickup.text)} → ${X(dRide.dest)}</div></div><div class="c">${fmt(dRide.fare)}<div>${dRide.paid?'Paid online':'Collect cash'}</div></div></div><div class="g2"><a class="btn-w" style="justify-content:center;text-decoration:none" href="tel:+${X(dRide.riderPhone)}">📞 Call</a><button class="btn-w" style="justify-content:center" onclick="nav('chat')">✉ Message</button></div><div class="g2" style="margin-top:10px"><a class="btn-w" style="justify-content:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${dRide.pickup.lat},${dRide.pickup.lng}">🧭 Navigate</a>${dRide.status==='accepted'?'<button class="btn-g" style="justify-content:center" onclick="dSet(\'ongoing\')">Start trip</button>':'<button class="btn-g" style="justify-content:center" onclick="dSet(\'completed\')">Complete trip</button>'}</div>`}
 async function dSet(s){if(!dRide)return;const r=dRide;
   if(s!=='completed'){try{await db.collection('rides').doc(r.id).update({status:s,startedAt:TS()});toast('Trip started')}catch(e){toast('Could not update the trip')}return}
   const comm=Math.round(r.fare*PRICING.commission*100)/100,b=db.batch(),col=db.collection('transactions');
@@ -1282,11 +1294,10 @@ if(seq!==qSeq)return QUOTE;
   if(!r||!isFinite(r.km)){QUOTE=null;showQuote('We could not find that place. Check the destination.');return null}
   const km=Math.max(0.1,r.km),min=Math.max(1,r.min);
   if (r && r.ll && me) window.drawRoute(me.lat, me.lng, r.ll.lat, r.ll.lng);
-  QUOTE={dest:d,km,min,approx:r.approx,ll:r.ll,fares:{Tricycle:calcFare('Tricycle',km,min),Motor:calcFare('Motor',km,min)}};
-  showQuote();return QUOTE}
-function showQuote(msg){const q=QUOTE;$('#pr1').textContent=q?fmt(q.fares.Tricycle):'Add destination';$('#pr2').textContent=q?fmt(q.fares.Motor):'Add destination';
+  QUOTE={dest:d,km,min,approx:r.approx,ll:r.ll,fares:{Tricycle:calcFare('Tricycle',km,min),Motor:calcFare('Motor',km,min),Cargo:calcFare('Aboboya',km,min)}};  showQuote();return QUOTE}
+function showQuote(msg){const q=QUOTE;$('#pr1').textContent=q?fmt(q.fares.Tricycle):'Add destination';$('#pr2').textContent=q?fmt(q.fares.Motor):'Add destination';$('#pr3').textContent=q?fmt(q.fares.Cargo):'Add destination';
   $('#fareInfo').textContent=q?q.km.toFixed(1)+' km · about '+Math.round(q.min)+' min'+(q.approx?' (estimate)':''):(msg||'Enter a destination to see your fare')}
-function updateEta(){[['Tricycle','eta1'],['Motor','eta2']].forEach(([v,id])=>{const e=document.getElementById(id);if(!e)return;
+function updateEta(){[['Tricycle','eta1'],['Motor','eta2'],['Cargo','eta3']].forEach(([v,id])=>{const e=document.getElementById(id);if(!e)return;
   if(!me){e.textContent='Locating you…';return}
   let best=null;Object.values(DRV).forEach(d=>{if(d.vehicle!==v)return;const km=distKm(me,d);if(best===null||km<best)best=km});
   e.textContent=best===null?'None nearby':Math.max(1,Math.round(best*PRICING.roadFactor/PRICING.speed[v]*60))+' min away'})}
@@ -1531,8 +1542,7 @@ initMap(5.6037,-0.1870);startWatch();initPlaces();watchPricing();
 
 // FIX - Show clear estimated price only after destination
 const calcFareOriginal=(v,km,min)=>{
-  const key=String(v).toLowerCase().includes('motor')?'Motor':'Tricycle';
-  const c=PRICING.fare[key];
+const key=String(v).toLowerCase().includes('motor')?'Motor':(String(v).toLowerCase().includes('aboboya')||String(v).toLowerCase().includes('cargo'))?'Aboboya':'Tricycle';  const c=PRICING.fare[key];
   if(key==='Motor'){
     if(km<=4) return 35;
     return Math.round(35+(km-4)*c.perKmLong);
@@ -1548,6 +1558,7 @@ function fixPrices(){
     var hasDest = destInput && destInput.value && destInput.value.trim().length > 2;
     var el1 = document.getElementById('pr1');
     var el2 = document.getElementById('pr2');
+    var el3 = document.getElementById('pr3');
     if(!hasDest){
       if(el1) el1.innerHTML = '<span style="color:#888;font-size:12px;">Enter destination to see fare</span>';
       if(el2) el2.innerHTML = '<span style="color:#888;font-size:12px;">Enter destination to see fare</span>';
@@ -1582,8 +1593,11 @@ if (km > 5) {
     var d1 = calcFare('Tricycle', km, min);
     var o2 = calcFareOriginal('Motor', km, min);
     var d2 = calcFare('Motor', km, min);
+    var o3 = calcFareOriginal('Cargo', km, min);
+var d3 = calcFare('Aboboya', km, min);
     if(el1) el1.innerHTML = '<div style="line-height:1.2;text-align:right;"><span style="font-size:11px;color:#888;">Est. fare</span><br><s style="color:#999;font-size:12px;">GH₵'+o1.toFixed(2)+'</s> <b style="font-size:14px;">GH₵'+d1.toFixed(2)+'</b><br><span style="background:#00C853;color:#fff;padding:1px 6px;border-radius:8px;font-size:10px;font-weight:700;">SAVE 8% TODAY</span></div>';
     if(el2) el2.innerHTML = '<div style="line-height:1.2;text-align:right;"><span style="font-size:11px;color:#888;">Est. fare</span><br><s style="color:#999;font-size:12px;">GH₵'+o2.toFixed(2)+'</s> <b style="font-size:14px;">GH₵'+d2.toFixed(2)+'</b><br><span style="background:#00C853;color:#fff;padding:1px 6px;border-radius:8px;font-size:10px;font-weight:700;">SAVE 8% TODAY</span></div>';
+    if(el3) el3.innerHTML = '<div style="line-height:1.2;text-align:right;"><span style="font-size:11px;color:#888;">Est. fare</span><br><s style="color:#999;font-size:12px;">GH₵'+o3.toFixed(2)+'</s> <b style="font-size:14px;">GH₵'+d3.toFixed(2)+'</b><br><span style="background:#00C853;color:#fff;padding:1px 6px;border-radius:8px;font-size:10px;font-weight:700;">SAVE 8% TODAY</span></div>';
   }catch(e){}
 }
 setInterval(fixPrices, 1000);
