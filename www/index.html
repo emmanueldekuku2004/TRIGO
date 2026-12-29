@@ -806,13 +806,12 @@ const PRICING={
   commission: 0.10,
   enforceWallet: true,
   minTopup: 5, minPayout: 10,
-  roadFactor: 1.15,
+  roadFactor: 1.00,
   speed: {Tricycle: 22, Motor: 28, Cargo: 18},
   fare: {
-    // Tricycle: 1.2km/5mins = 13 even after 8%
-    // (6 + 1.2*3.0 + 5*0.40) = 11.60, 11.60 * 1.08 = 12.53 -> 13
-    Tricycle:{base:8,perKm:2.20,perMin:0.20,min:21,speed:22},
-    // Motor: flat 35 until 2.5km, then + GH₵3.10 per extra km
+    // Tricycle dropping: shared fare (2 + 1/km, min 3) x 4 seats + 15%
+// = 9.20 + 4.60/km, minimum 14
+Tricycle:{base:3.00,perKm:8.60,perMin:0,min:15,speed:22},    // Motor: flat 35 until 2.5km, then + GH₵3.10 per extra km
     Motor: { base: 38, perKm: 1.20, perKmLong: 2.60, perMin: 0, min: 38 },
     Aboboya: { base: 72, perKm: 5.00, perMin: 1.00, min: 80, speed: 20 }
   }
@@ -831,10 +830,91 @@ function applyDiscount(price){
 const WA={support:'233509107179',verify:'233509107179'};  // WhatsApp numbers: country code first, no +
 const pct=()=>Math.round(PRICING.commission*100);
 
+const SHEET_ROUTES=[
+  // ["from","to",price],
+  ["ghacem","bankuman",5.50],["afko","bankuman",5.50],
+["ghacem","manhean",5.50],["afko","manhean",5.50],
+["ghacem","newtown",4.50],["afko","newtown",4.50],
+["ghacem","lovercity",7.50],["afko","lovercity",7.50],
+["ghacem","paradise",8.00],["ghacem","sunset",8.00],
+["ghacem","harbour bridge",3.50],["afko","harbour bridge",3.50],
+["ghacem","abonkor",4.50],["afko","abonkor",4.50],
+["ghacem","gas pipeline",6.50],["afko","gas pipeline",6.50],
+["ghacem","valco",8.00],["afko","valco",8.00],
+["ghacem","achempong",5.50],["ghacem","acheampong",5.50],
+["ghacem","don bosco",5.50],["ghacem","amen",5.50],
+["ghacem","manhean school",5.50],
+["newtown","bankuman",3.50],
+["newtown","manhean",3.00],
+["newtown","lovercity",4.00],
+["newtown","gas pipeline",4.00],
+["newtown","paradise",5.50],["newtown","sunset",5.50],
+["newtown","pfc",3.00],
+["newtown","abonkor",3.50],
+["newtown","valco",7.00],
+["newtown","achempong",3.00],["newtown","acheampong",3.00],
+["newtown","don bosco",3.00],["newtown","amen",3.00],
+["newtown","ghacem",4.50],["newtown","afko",4.50],
+["newtown","papa soldier",3.50],
+["newtown","fishing harbour",3.00],
+["newtown","tuna",3.50],
+["newtown","awudum",3.50],
+["newtown","kpone",13.00],
+["newtown","jerusalem",3.50],
+["newtown","auntie kate",3.50],
+["newtown","b.t.m",4.50],["newtown","btm",4.50],
+["newtown","kpowuluno",3.00],["newtown","meridian",3.00],
+["abonkor","fishing harbour",3.00],
+["abonkor","tuna",3.50],
+["abonkor","manhean",3.00],
+["abonkor","bankuman",4.00],
+["abonkor","valco",7.00],
+["abonkor","lovercity",5.50],["abonkor","emkay",5.50],
+["abonkor","sunset",6.50],["abonkor","paradise",6.50],
+["sweet mother","chase",10.00],["sweetmother","chase",10.00],
+["sweet mother","asogli",10.00],
+["sweet mother","kpone",12.00],["sweetmother","kpone",12.00],
+["sweet mother","paradise",3.50],["sweetmother","paradise",3.50],
+["bankuman station","paradise",4.00],
+["harbour","manhean",3.50],
+["harbour","u-compound",3.50],["harbour","u compound",3.50],["harbour","cac",3.50],
+["harbour","newtown",3.00],
+["harbour","bankuman",4.00],
+["harbour","paradise",6.50],
+["harbour","ashamang",3.50],
+["harbour","awudum",3.50],
+["harbour","acheampong",4.00],["harbour","achempong",4.00],
+["harbour","sweet mother",4.50],["harbour","sweetmother",4.50],
+["harbour","b.t.m",5.00],["harbour","btm",5.00],
+["harbour","gas pipeline",3.50],
+["bankuman","newtown",3.50],
+["bankuman","manhean",4.00],
+["bankuman","abonkor",4.00],
+["bankuman","awudum",4.00],
+["bankuman","ashamang",3.50],
+["bankuman","paradise",3.00],
+["bankuman","kpotame",3.00],
+["manhean junction","bankuman",3.50],
+["manhean","awudum",3.00],
+["roman junction","sweet",3.00],
+["kpowuluno","bankuman",3.00]
+];
+function sheetPrice(){
+  try{
+var p=document.getElementById('pick').value.toLowerCase().replace(/[^a-z0-9]/g,'');
+var d=document.getElementById('dest').value.toLowerCase().replace(/[^a-z0-9]/g,'');
+for(var i=0;i<SHEET_ROUTES.length;i++){
+  var a=SHEET_ROUTES[i][0].replace(/[^a-z0-9]/g,''), b=SHEET_ROUTES[i][1].replace(/[^a-z0-9]/g,'');
+      if((p.includes(a)&&d.includes(b))||(p.includes(b)&&d.includes(a))) return SHEET_ROUTES[i][2];
+    }
+  }catch(e){}
+  return null;
+}
+
 const calcFare=(v,km,min)=>{
   const key=String(v).toLowerCase().includes('aboboya')?'Aboboya':String(v).toLowerCase().includes('motor')?'Motor':'Tricycle';
   const c=PRICING.fare[key];
-  if(key==='Motor'){
+if(key==='Tricycle'){var sp=sheetPrice(); if(sp) return Math.round(sp*4*1.15);}  if(key==='Motor'){
      if(km<=8) return applyDiscount(38);
 let f=38+(km-8)*c.perKmLong;
     return applyDiscount(Math.round(f));
@@ -1599,12 +1679,12 @@ if (km > 5) {
   window.tripKm = km;
   window.tripMin = min;
 }
-    var o1 = calcFareOriginal('Tricycle', km, min);
     var d1 = calcFare('Tricycle', km, min);
-    var o2 = calcFareOriginal('Motor', km, min);
-    var d2 = calcFare('Motor', km, min);
-    var o3 = calcFareOriginal('Cargo', km, min);
+var o1 = d1/0.92;
+var d2 = calcFare('Motor', km, min);
+var o2 = d2/0.92;
 var d3 = calcFare('Aboboya', km, min);
+var o3 = d3/0.92;
     if(el1) el1.innerHTML = '<div style="line-height:1.2;text-align:right;"><span style="font-size:11px;color:#888;">Est. fare</span><br><s style="color:#999;font-size:12px;">GH₵'+o1.toFixed(2)+'</s> <b style="font-size:14px;">GH₵'+d1.toFixed(2)+'</b><br><span style="background:#00C853;color:#fff;padding:1px 6px;border-radius:8px;font-size:10px;font-weight:700;">SAVE 8% TODAY</span></div>';
     if(el2) el2.innerHTML = '<div style="line-height:1.2;text-align:right;"><span style="font-size:11px;color:#888;">Est. fare</span><br><s style="color:#999;font-size:12px;">GH₵'+o2.toFixed(2)+'</s> <b style="font-size:14px;">GH₵'+d2.toFixed(2)+'</b><br><span style="background:#00C853;color:#fff;padding:1px 6px;border-radius:8px;font-size:10px;font-weight:700;">SAVE 8% TODAY</span></div>';
     if(el3) el3.innerHTML = '<div style="line-height:1.2;text-align:right;"><span style="font-size:11px;color:#888;">Est. fare</span><br><s style="color:#999;font-size:12px;">GH₵'+o3.toFixed(2)+'</s> <b style="font-size:14px;">GH₵'+d3.toFixed(2)+'</b><br><span style="background:#00C853;color:#fff;padding:1px 6px;border-radius:8px;font-size:10px;font-weight:700;">SAVE 8% TODAY</span></div>';
